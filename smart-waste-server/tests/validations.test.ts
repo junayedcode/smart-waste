@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { imageUrlSchema, objectIdSchema } from '../src/validations/common';
+import type { NextFunction, Request, Response } from 'express';
+import { validate } from '../src/middlewares/validate';
+import { imageUrlSchema, objectIdParamsSchema, objectIdSchema } from '../src/validations/common';
 import { collectSchema, createRequestSchema, recyclingSchema } from '../src/validations/request';
 import { recyclingCenterCreateSchema } from '../src/validations/recyclingCenter';
 import { TIME_SLOTS } from '../src/utils/domain';
@@ -12,6 +14,18 @@ describe('shared validation schemas', () => {
   it('accepts 24-character hex identifiers and rejects invalid ones', () => {
     assert.equal(objectIdSchema.safeParse(idA).success, true);
     assert.equal(objectIdSchema.safeParse('not-an-id').success, false);
+  });
+
+  it('validates Express route params through the shared middleware', () => {
+    const req = { params: { id: idA } } as Request;
+    let validationError: unknown;
+    validate(objectIdParamsSchema, 'params')(req, {} as Response, ((err?: unknown) => { validationError = err; }) as NextFunction);
+    assert.equal(validationError, undefined);
+    assert.equal(req.params.id, idA);
+
+    const invalidReq = { params: { id: 'not-an-id' } } as Request;
+    validate(objectIdParamsSchema, 'params')(invalidReq, {} as Response, ((err?: unknown) => { validationError = err; }) as NextFunction);
+    assert.notEqual(validationError, undefined);
   });
 
   it('accepts http(s) URLs and local /images assets only', () => {

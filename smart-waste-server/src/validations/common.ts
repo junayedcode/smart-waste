@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier');
+// Express exposes route parameters as an object, so validate the `id` field
+// instead of applying the string schema to the whole req.params object.
+export const objectIdParamsSchema = z.object({ id: objectIdSchema });
 
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional().default(1),

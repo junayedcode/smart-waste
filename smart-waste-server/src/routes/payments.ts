@@ -10,7 +10,7 @@ import {
 } from '../controllers/paymentController';
 import { requireAuth, requireRole } from '../middlewares/auth';
 import { validate } from '../middlewares/validate';
-import { objectIdSchema } from '../validations/common';
+import { objectIdParamsSchema, objectIdSchema } from '../validations/common';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/ipn', paymentIpnHandler);
 
 router.use(requireAuth);
 router.get('/', getPayments);
-router.get('/:id', validate(objectIdSchema, 'params'), getPaymentByIdHandler);
+router.get('/:id', validate(objectIdParamsSchema, 'params'), getPaymentByIdHandler);
 router.post('/initiate', requireRole('customer'), validate(z.object({ requestId: objectIdSchema })), initiatePaymentHandler);
 router.post('/verify', requireRole('customer'), verifyPaymentHandler);
 router.post('/failed', requireRole('customer'), paymentFailedHandler);

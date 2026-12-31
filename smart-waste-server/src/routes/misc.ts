@@ -9,7 +9,7 @@ import { uploadHandler } from '../controllers/uploadController';
 import { requireAuth, requireRole } from '../middlewares/auth';
 import { uploadImage } from '../middlewares/upload';
 import { validate } from '../middlewares/validate';
-import { objectIdSchema } from '../validations/common';
+import { objectIdParamsSchema } from '../validations/common';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.get('/stats/admin', requireAuth, requireRole('admin'), getAdminStatsHandl
 
 router.get('/notifications', requireAuth, getNotifications);
 router.patch('/notifications/read-all', requireAuth, markAllReadHandler);
-router.patch('/notifications/:id/read', requireAuth, validate(objectIdSchema, 'params'), markRead);
+router.patch('/notifications/:id/read', requireAuth, validate(objectIdParamsSchema, 'params'), markRead);
 
 router.post('/upload', requireAuth, uploadImage.single('file'), uploadHandler);
 

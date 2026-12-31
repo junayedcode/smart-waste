@@ -9,15 +9,15 @@ import {
 import { requireAuth, requireRole } from '../middlewares/auth';
 import { validate } from '../middlewares/validate';
 import { categoryCreateSchema, categoryUpdateSchema } from '../validations/category';
-import { objectIdSchema } from '../validations/common';
+import { objectIdParamsSchema } from '../validations/common';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
 
 router.get('/', getCategories);
-router.get('/:id', validate(objectIdSchema, 'params'), getCategoryById);
+router.get('/:id', validate(objectIdParamsSchema, 'params'), getCategoryById);
 router.post('/', validate(categoryCreateSchema), createCategoryHandler);
-router.put('/:id', validate(objectIdSchema, 'params'), validate(categoryUpdateSchema), updateCategoryHandler);
-router.delete('/:id', validate(objectIdSchema, 'params'), deleteCategoryHandler);
+router.put('/:id', validate(objectIdParamsSchema, 'params'), validate(categoryUpdateSchema), updateCategoryHandler);
+router.delete('/:id', validate(objectIdParamsSchema, 'params'), deleteCategoryHandler);
 
 export default router;
