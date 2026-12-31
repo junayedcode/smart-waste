@@ -184,6 +184,8 @@ Set these frontend project variables in Vercel:
 - `BACKEND_URL` and `NEXT_PUBLIC_API_URL` to the deployed backend origin
 - `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin
 
+Browser API requests use the frontend's same-origin `/api/backend/*` proxy so the host-only Better Auth session cookie is forwarded safely when the frontend and backend are separate Vercel projects. Server-rendered requests use `BACKEND_URL` directly.
+
 In Google Cloud Console, set the authorized JavaScript origin to the deployed frontend origin and the authorized redirect URI to `${BETTER_AUTH_URL}/api/auth/callback/google`. Do not put OAuth secrets in frontend variables. MongoDB Atlas must allow connections from Vercel (or use an appropriate network access policy).
 
 ## Results

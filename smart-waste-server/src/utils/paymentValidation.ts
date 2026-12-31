@@ -61,8 +61,9 @@ export function validateFailedGatewayPayment(
   );
   if (successfulTransaction) return successfulTransaction;
 
+  const finalFailureStatuses = new Set(['FAILED', 'CANCELLED', 'EXPIRED', 'UNATTEMPTED']);
   for (const transaction of matchingTransactions) {
-    if (String(transaction.status ?? '').toUpperCase() !== 'FAILED') {
+    if (!finalFailureStatuses.has(String(transaction.status ?? '').toUpperCase())) {
       throw ApiError.conflict('Gateway transaction is not in a final failed state');
     }
     if (!transaction.currency || transaction.currency.toUpperCase() !== 'BDT') {

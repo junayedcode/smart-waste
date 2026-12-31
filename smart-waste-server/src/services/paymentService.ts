@@ -328,14 +328,18 @@ export async function markPaymentFailed(user: AuthUser, tranId: string, _reason:
     return payment;
   }
 
-  const query = await callGatewayTransactionQuery(tranId);
+  return resolveGatewayPaymentOutcome(payment);
+}
+
+async function resolveGatewayPaymentOutcome(payment: HydratedDocument<IPayment>) {
+  const query = await callGatewayTransactionQuery(payment.transactionId);
   const transaction = validateFailedGatewayPayment(payment, query);
   if (['VALID', 'VALIDATED'].includes(String(transaction.status ?? '').toUpperCase())) {
     if (!transaction.val_id) throw ApiError.badRequest('Gateway validation ID is missing');
     const validation = await callGatewayValidation(transaction.val_id);
     return confirmValidPayment(payment, validation, transaction.val_id);
   }
-  return markPendingPaymentFailed(payment, 'failed');
+  return markPendingPaymentFailed(payment, String(transaction.status).toLowerCase());
 }
 
 async function markPendingPaymentFailed(payment: HydratedDocument<IPayment>, reason: string) {
@@ -375,8 +379,8 @@ export async function handleIpn(payload: Record<string, unknown>) {
   }
 
   const status = String(payload.status ?? '').toUpperCase();
-  if (status === 'FAILED' || status === 'CANCELLED') {
-    return payment;
+  if (['FAILED', 'CANCELLED', 'EXPIRED', 'UNATTEMPTED'].includes(status)) {
+    return resolveGatewayPaymentOutcome(payment);
   }
 
   if (!valId) throw ApiError.badRequest('Missing IPN validation ID (val_id)');

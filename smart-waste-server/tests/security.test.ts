@@ -170,6 +170,16 @@ describe('SSLCommerz verification fields', () => {
     }
   });
 
+  it('accepts gateway-confirmed cancellation and expiry as final retryable outcomes', () => {
+    for (const status of ['CANCELLED', 'EXPIRED', 'UNATTEMPTED']) {
+      const transaction = validateFailedGatewayPayment(payment, {
+        APIConnect: 'DONE',
+        element: [{ tran_id: payment.transactionId, status, amount: '125.50', currency: 'BDT' }],
+      });
+      assert.equal(transaction.status, status);
+    }
+  });
+
   it('does not accept a browser-reported failure when the gateway reports success', () => {
     assert.equal(
       validateFailedGatewayPayment(payment, { APIConnect: 'DONE', element: [validResponse] }).status,

@@ -20,9 +20,13 @@ export class ApiClientError extends Error {
 type QueryValue = string | number | boolean | undefined | null;
 export type QueryParams = Record<string, QueryValue>;
 
-function buildUrl(path: string, query?: QueryParams, base = API_BASE): string {
+function buildUrl(path: string, query?: QueryParams, base?: string): string {
   const clean = path.startsWith('/api/') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
-  const url = new URL(`${base}${clean}`);
+  // Browser requests go through the frontend origin so Better Auth's host-only
+  // session cookie reaches Express even when the two Vercel apps use different
+  // hostnames. Server components can call the backend directly and forward it.
+  const requestBase = base ?? (typeof window !== 'undefined' ? `${window.location.origin}/api/backend` : API_BASE);
+  const url = new URL(`${requestBase}${clean}`);
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
