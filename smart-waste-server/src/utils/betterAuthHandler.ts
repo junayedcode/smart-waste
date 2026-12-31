@@ -42,7 +42,8 @@ export const betterAuthHandler: RequestHandler = async (req, res, next) => {
       ...(body ? { duplex: 'half' } : {}),
     } as RequestInit & { duplex?: 'half' });
 
-    const response = await getAuth().handler(webRequest);
+    const auth = await getAuth();
+    const response = await auth.handler(webRequest);
     res.status(response.status);
     response.headers.forEach((value, key) => {
       if (key.toLowerCase() === 'set-cookie') return;

@@ -42,7 +42,8 @@ export const updateProfile = asyncHandler(async (req, res) => {
   if (phone !== undefined) body.phone = phone || null;
   if (image !== undefined) body.image = image || null;
 
-  await getAuth().api.updateUser({
+  const auth = await getAuth();
+  await auth.api.updateUser({
     headers: headersFromRequest(req),
     body,
   });

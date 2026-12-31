@@ -16,7 +16,8 @@ export async function createOperator(input: {
 
   // Better Auth handles password hashing (scrypt) and creates the session/account records.
   // The admin endpoint does NOT return the created session token.
-  const result = await getAuth().api.signUpEmail({
+  const auth = await getAuth();
+  const result = await auth.api.signUpEmail({
     body: { name: input.name, email, password: input.password },
   });
   if (!result?.user?.id) throw ApiError.badRequest('Could not create operator account');

@@ -77,7 +77,8 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
     return next();
   }
 
-  const session = await getAuth().api.getSession({ headers: toWebHeaders(req) });
+  const auth = await getAuth();
+  const session = await auth.api.getSession({ headers: toWebHeaders(req) });
   const sessionUser = session?.user;
   if (!sessionUser) throw ApiError.unauthorized();
 
