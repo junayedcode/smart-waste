@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none" role="img" aria-label="Organic compostable waste">
+  <rect width="400" height="260" rx="16" fill="#EFF4EC"/>
+  <circle cx="310" cy="70" r="52" fill="#E1ECDD"/>
+  <path d="M200 196V126" stroke="#276A3E" stroke-width="6" stroke-linecap="round"/>
+  <path d="M200 150C164 146 148 116 150 94C182 100 198 124 200 150Z" fill="#589D6A"/>
+  <path d="M200 134C232 124 250 96 248 74C216 80 200 106 200 134Z" fill="#8CBC97"/>
+  <path d="M132 196C132 170 160 154 200 154C240 154 268 170 268 196H132Z" fill="#D9B48F" stroke="#276A3E" stroke-width="4"/>
+  <path d="M112 196H288" stroke="#276A3E" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="104" cy="96" r="8" fill="#C9DEC7"/>
+  <circle cx="295" cy="168" r="6" fill="#8CBC97"/>
+</svg>

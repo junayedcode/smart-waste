@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none" role="img" aria-label="Electronic waste recycling">
+  <rect width="400" height="260" rx="16" fill="#EFF4EC"/>
+  <circle cx="90" cy="66" r="46" fill="#E1ECDD"/>
+  <g transform="translate(130 54)">
+    <rect x="0" y="12" width="140" height="102" rx="10" fill="#DCEBDE" stroke="#276A3E" stroke-width="4"/>
+    <rect x="14" y="26" width="112" height="70" rx="4" fill="#F7F6F1" stroke="#589D6A" stroke-width="3"/>
+    <path d="M48 114H92M70 114V134M44 134H96" stroke="#276A3E" stroke-width="4" stroke-linecap="round"/>
+    <path d="M62 46L54 62H68L60 78" stroke="#276A3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M66 220H334" stroke="#C9DEC7" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import {
+  createOperatorHandler,
+  getActiveOperators,
+  getOperatorById,
+  getOperators,
+  updateOperatorHandler,
+} from '../controllers/operatorController';
+import { requireAuth, requireRole } from '../middlewares/auth';
+import { validate } from '../middlewares/validate';
+import { operatorCreateSchema, operatorUpdateSchema } from '../validations/operator';
+import { objectIdSchema } from '../validations/common';
+
+const router = Router();
+router.use(requireAuth, requireRole('admin'));
+
+router.get('/', getOperators);
+router.get('/active', getActiveOperators);
+router.get('/:id', validate(objectIdSchema, 'params'), getOperatorById);
+router.post('/', validate(operatorCreateSchema), createOperatorHandler);
+router.put('/:id', validate(objectIdSchema, 'params'), validate(operatorUpdateSchema), updateOperatorHandler);
+
+export default router;

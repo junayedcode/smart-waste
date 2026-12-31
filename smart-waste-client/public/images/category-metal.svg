@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none" role="img" aria-label="Metal cans recycling">
+  <rect width="400" height="260" rx="16" fill="#EFF4EC"/>
+  <circle cx="105" cy="62" r="46" fill="#E1ECDD"/>
+  <g transform="translate(150 62)">
+    <rect x="10" y="26" width="70" height="122" rx="14" fill="#DCEBDE" stroke="#276A3E" stroke-width="4"/>
+    <ellipse cx="45" cy="26" rx="35" ry="10" fill="#F7F6F1" stroke="#276A3E" stroke-width="4"/>
+    <path d="M10 74H80M10 108H80" stroke="#8CBC97" stroke-width="4"/>
+    <path d="M32 52L45 38L58 52" stroke="#276A3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(244 96) rotate(10)">
+    <rect x="8" y="16" width="56" height="96" rx="12" fill="#C9DEC7" stroke="#276A3E" stroke-width="4"/>
+    <ellipse cx="36" cy="16" rx="28" ry="8" fill="#F7F6F1" stroke="#276A3E" stroke-width="4"/>
+    <path d="M8 62H64" stroke="#8CBC97" stroke-width="4"/>
+  </g>
+  <path d="M66 220H334" stroke="#C9DEC7" stroke-width="3" stroke-linecap="round"/>
+</svg>

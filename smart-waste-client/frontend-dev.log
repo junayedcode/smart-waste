@@ -1,0 +1,143 @@
+
+> smart-waste-client@1.0.0 dev
+> next dev -p 3000
+
+   ▲ Next.js 15.5.31
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.105:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1741ms
+ ○ Compiling /api/auth/[...all] ...
+ ✓ Compiled /api/auth/[...all] in 713ms (314 modules)
+ GET /api/auth/get-session 200 in 1579ms
+ ✓ Compiled /middleware in 316ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (2115 modules)
+ GET /login 200 in 2646ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 1839ms (2679 modules)
+ GET /dashboard 200 in 2658ms
+ ○ Compiling /dashboard/request-pickup ...
+ ✓ Compiled /dashboard/request-pickup in 1000ms (2836 modules)
+ GET /dashboard/request-pickup 200 in 1255ms
+ GET /dashboard 200 in 763ms
+ ○ Compiling / ...
+ ✓ Compiled / in 657ms (3320 modules)
+ GET / 200 in 1973ms
+ ○ Compiling /api/auth/[...all] ...
+ ✓ Compiled /api/auth/[...all] in 654ms (1789 modules)
+ GET /api/auth/get-session 200 in 1001ms
+ GET /dashboard 200 in 428ms
+ GET /dashboard 200 in 307ms
+ GET /dashboard/request-pickup 200 in 115ms
+ ○ Compiling /dashboard/requests ...
+ ✓ Compiled /dashboard/requests in 1018ms (3362 modules)
+ GET /dashboard/requests 200 in 1196ms
+ GET /dashboard/requests 200 in 37ms
+ ○ Compiling /dashboard/payments ...
+ ✓ Compiled /dashboard/payments in 815ms (3372 modules)
+ GET /dashboard/payments 200 in 940ms
+ ○ Compiling /dashboard/profile ...
+ ✓ Compiled /dashboard/profile in 725ms (3381 modules)
+ GET /dashboard/profile 200 in 1027ms
+ GET /dashboard/profile 200 in 679ms
+ GET /dashboard/profile 200 in 271ms
+ GET /dashboard 200 in 288ms
+ POST /api/auth/sign-out 200 in 400ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 778ms (1800 modules)
+ GET /login 200 in 958ms
+ GET /login 200 in 57ms
+ GET /api/auth/get-session 200 in 53ms
+ ○ Compiling /register ...
+ ✓ Compiled /register in 856ms (3371 modules)
+ GET /register 200 in 1087ms
+ POST /api/auth/sign-up/email 200 in 349ms
+ GET /api/auth/get-session 200 in 113ms
+ GET /dashboard 200 in 290ms
+ GET /dashboard 200 in 292ms
+ ○ Compiling /admin/dashboard ...
+ ✓ Compiled /admin/dashboard in 1584ms (3367 modules)
+ GET /admin/dashboard 200 in 2289ms
+ GET /admin/dashboard 200 in 1128ms
+ ○ Compiling /admin/requests ...
+ ✓ Compiled /admin/requests in 922ms (3350 modules)
+ GET /admin/requests 200 in 1191ms
+ ○ Compiling /admin/categories ...
+ ✓ Compiled /admin/categories in 1157ms (3369 modules)
+ GET /admin/categories 200 in 1353ms
+ ○ Compiling /admin/operators ...
+ ✓ Compiled /admin/operators in 637ms (3381 modules)
+ GET /admin/operators 200 in 761ms
+ GET /admin/operators 200 in 37ms
+ ○ Compiling /admin/areas ...
+ ✓ Compiled /admin/areas in 903ms (3389 modules)
+ GET /admin/areas 200 in 1053ms
+ ○ Compiling /admin/recycling-centers ...
+ ✓ Compiled /admin/recycling-centers in 855ms (3397 modules)
+ GET /admin/recycling-centers 200 in 966ms
+ GET /admin/recycling-centers 200 in 32ms
+ GET /admin/recycling-centers 200 in 31ms
+ ○ Compiling / ...
+ ✓ Compiled / in 640ms (1806 modules)
+ GET / 200 in 1102ms
+ ○ Compiling /api/auth/[...all] ...
+ ✓ Compiled /api/auth/[...all] in 615ms (1825 modules)
+ GET /api/auth/get-session 200 in 963ms
+ GET /api/auth/get-session 200 in 146ms
+ GET /admin/dashboard 200 in 475ms
+ GET /admin/requests 200 in 53ms
+ GET /admin/requests 200 in 32ms
+ GET /admin/categories 200 in 56ms
+ GET /admin/operators 200 in 56ms
+ GET /admin/recycling-centers 200 in 46ms
+ POST /api/auth/sign-out 200 in 295ms
+ ✓ Compiled /login in 458ms (1834 modules)
+ GET /login 200 in 629ms
+ GET /login 200 in 83ms
+ GET /api/auth/get-session 200 in 80ms
+ ✓ Compiled /register in 407ms (1839 modules)
+ GET /register 200 in 519ms
+ POST /api/auth/sign-up/email 200 in 629ms
+ GET /api/auth/get-session 200 in 137ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 919ms (1841 modules)
+ GET /dashboard 200 in 1550ms
+ GET /dashboard 200 in 416ms
+ ○ Compiling /operator/dashboard ...
+ ✓ Compiled /operator/dashboard in 1321ms (3356 modules)
+ GET /operator/dashboard 200 in 2329ms
+ ○ Compiling /operator/requests ...
+ ✓ Compiled /operator/requests in 772ms (3367 modules)
+ GET /operator/requests 200 in 962ms
+ GET /operator/requests 200 in 31ms
+ ○ Compiling /operator/recycling ...
+ ✓ Compiled /operator/recycling in 611ms (3369 modules)
+ GET /operator/recycling 200 in 731ms
+ GET /operator/recycling 200 in 547ms
+ ○ Compiling / ...
+ ✓ Compiled / in 573ms (1787 modules)
+ GET / 200 in 920ms
+ ○ Compiling /api/auth/[...all] ...
+ ✓ Compiled /api/auth/[...all] in 705ms (1806 modules)
+ GET /api/auth/get-session 200 in 1087ms
+ GET /api/auth/get-session 200 in 135ms
+ GET /api/auth/get-session 200 in 412ms
+ GET /api/auth/get-session 200 in 133ms
+ GET /api/auth/get-session 200 in 133ms
+ GET /api/auth/get-session 200 in 135ms
+ GET /api/auth/get-session 200 in 222ms
+ GET / 200 in 891ms
+ GET /api/auth/get-session 200 in 157ms
+ GET /api/auth/get-session 200 in 127ms
+ GET / 200 in 310ms
+ GET /api/auth/get-session 200 in 139ms
+ GET /api/auth/get-session 200 in 129ms
+ GET / 200 in 353ms
+ GET /api/auth/get-session 200 in 150ms
+ GET /api/auth/get-session 200 in 169ms
+ GET /api/auth/get-session 200 in 154ms
+ GET / 200 in 308ms
+ GET /api/auth/get-session 503 in 45ms

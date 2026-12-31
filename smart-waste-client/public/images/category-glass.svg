@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none" role="img" aria-label="Glass bottles and jars recycling">
+  <rect width="400" height="260" rx="16" fill="#EFF4EC"/>
+  <circle cx="320" cy="60" r="48" fill="#E1ECDD"/>
+  <g transform="translate(158 40)">
+    <rect x="42" y="4" width="28" height="22" rx="3" fill="#276A3E"/>
+    <path d="M46 26H66V70C84 82 94 98 94 120V168C94 178 86 186 76 186H36C26 186 18 178 18 168V120C18 98 28 82 46 70V26Z" fill="#BFD9C1" stroke="#276A3E" stroke-width="4"/>
+    <rect x="28" y="116" width="56" height="34" rx="4" fill="#F7F6F1" stroke="#589D6A" stroke-width="3"/>
+  </g>
+  <g transform="translate(88 118)">
+    <rect x="4" y="0" width="60" height="16" rx="4" fill="#276A3E"/>
+    <rect x="0" y="16" width="68" height="82" rx="8" fill="#D8E7D3" stroke="#276A3E" stroke-width="4"/>
+    <path d="M12 36H56M12 54H56" stroke="#8CBC97" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M66 220H334" stroke="#C9DEC7" stroke-width="3" stroke-linecap="round"/>
+</svg>

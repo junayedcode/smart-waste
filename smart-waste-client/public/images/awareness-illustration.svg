@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" fill="none" role="img" aria-label="Illustration of neatly sorted household recycling bins">
+  <rect width="640" height="440" rx="24" fill="#F1F5EE"/>
+  <rect x="0" y="340" width="640" height="100" fill="#E2EBDF"/>
+  <!-- Window light -->
+  <rect x="70" y="48" width="160" height="150" rx="10" fill="#E6F0E5" stroke="#C9DEC7" stroke-width="4"/>
+  <path d="M150 48V198M70 123H230" stroke="#C9DEC7" stroke-width="4"/>
+  <!-- Plant -->
+  <path d="M525 340V230" stroke="#276A3E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M525 275C490 270 478 240 480 222C508 226 524 248 525 275Z" fill="#589D6A"/>
+  <path d="M525 250C552 240 568 212 566 194C538 200 524 224 525 250Z" fill="#8CBC97"/>
+  <rect x="490" y="325" width="70" height="52" rx="8" fill="#C98E6B"/>
+  <!-- Three bins -->
+  <g transform="translate(145 205)">
+    <rect x="0" y="24" width="96" height="136" rx="10" fill="#276A3E"/>
+    <rect x="-6" y="8" width="108" height="20" rx="6" fill="#173824"/>
+    <path d="M34 78H62M48 64V92" stroke="#EAF2E9" stroke-width="5" stroke-linecap="round"/>
+    <text x="48" y="134" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#DCEBDE" letter-spacing="1">PAPER</text>
+  </g>
+  <g transform="translate(270 205)">
+    <rect x="0" y="24" width="96" height="136" rx="10" fill="#37844E"/>
+    <rect x="-6" y="8" width="108" height="20" rx="6" fill="#205433"/>
+    <circle cx="48" cy="80" r="14" stroke="#EAF2E9" stroke-width="5"/>
+    <text x="48" y="134" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#DCEBDE" letter-spacing="1">PLASTIC</text>
+  </g>
+  <g transform="translate(395 205)">
+    <rect x="0" y="24" width="96" height="136" rx="10" fill="#589D6A"/>
+    <rect x="-6" y="8" width="108" height="20" rx="6" fill="#276A3E"/>
+    <path d="M36 92L48 64L60 92H36Z" stroke="#EAF2E9" stroke-width="5" stroke-linejoin="round"/>
+    <text x="48" y="134" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#EAF2E9" letter-spacing="1">GLASS</text>
+  </g>
+</svg>

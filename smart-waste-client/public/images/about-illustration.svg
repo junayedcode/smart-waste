@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none" role="img" aria-label="Illustration of material sorting and circular recycling">
+  <rect width="640" height="480" rx="24" fill="#EDF3EA"/>
+  <circle cx="320" cy="230" r="150" stroke="#C7DEC9" stroke-width="22"/>
+  <circle cx="320" cy="230" r="104" fill="#F7F6F1"/>
+  <!-- Circular arrows -->
+  <path d="M320 120A110 110 0 0 1 422 181" stroke="#276A3E" stroke-width="10" stroke-linecap="round"/>
+  <path d="M422 181L432 155L442 189L408 188" fill="#276A3E"/>
+  <path d="M430 280A110 110 0 0 1 296 338" stroke="#589D6A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M296 338L318 355L284 364L286 329" fill="#589D6A"/>
+  <path d="M210 280A110 110 0 0 1 220 174" stroke="#8CBC97" stroke-width="10" stroke-linecap="round"/>
+  <path d="M220 174L194 184L216 152L231 184" fill="#8CBC97"/>
+  <!-- Center recycling mark -->
+  <path d="M320 178L344 218H296L320 178Z" stroke="#276A3E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M364 250H316L340 290L364 250Z" stroke="#276A3E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M276 250H228L252 290L276 250Z" stroke="#276A3E" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Sorting station elements -->
+  <rect x="40" y="356" width="160" height="70" rx="12" fill="#DCEBDE"/>
+  <rect x="58" y="376" width="40" height="40" rx="5" fill="#37844E"/>
+  <rect x="110" y="376" width="40" height="40" rx="5" fill="#589D6A"/>
+  <rect x="440" y="356" width="160" height="70" rx="12" fill="#DCEBDE"/>
+  <circle cx="480" cy="396" r="18" fill="#8CBC97"/>
+  <rect x="512" y="378" width="36" height="36" rx="6" fill="#276A3E"/>
+  <circle cx="100" cy="100" r="16" fill="#C7DEC9"/>
+  <circle cx="540" cy="108" r="24" fill="#DCEBDE"/>
+  <path d="M540 84V132M516 108H564" stroke="#8CBC97" stroke-width="3" stroke-linecap="round"/>
+</svg>
