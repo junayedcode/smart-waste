@@ -185,7 +185,7 @@ export async function getCustomerStats(userId: string) {
   const months = lastSixMonths();
   const sixMonthsAgo = new Date(`${months[0]}-01T00:00:00.000Z`);
 
-  const [statusAgg, recyclableAgg, paymentAgg, monthlyRequests, recentRequests] = await Promise.all([
+  const [statusAgg, recyclableAgg, paymentAgg, monthlyRequests, recentRequests, recentActivities] = await Promise.all([
     PickupRequestModel.aggregate<{ _id: string; count: number }>([
       { $match: { customerId: userId } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -201,9 +201,15 @@ export async function getCustomerStats(userId: string) {
         },
       },
     ]),
-    PaymentModel.aggregate<{ totalSpent: number }>([
-      { $match: { customerId: userId, status: 'PAID' } },
-      { $group: { _id: null, totalSpent: { $sum: '$amount' } } },
+    PaymentModel.aggregate<{ totalSpent: number; count: number }>([
+      { $match: { customerId: userId } },
+      {
+        $group: {
+          _id: null,
+          totalSpent: { $sum: { $cond: [{ $eq: ['$status', 'PAID'] }, '$amount', 0] } },
+          count: { $sum: 1 },
+        },
+      },
     ]),
     PickupRequestModel.aggregate<{ month: string; requests: number }>([
       { $match: { customerId: userId, createdAt: { $gte: sixMonthsAgo } } },
@@ -211,12 +217,38 @@ export async function getCustomerStats(userId: string) {
       { $project: { _id: 0, month: '$_id', requests: 1 } },
     ]),
     PickupRequestModel.find({ customerId: userId }).sort({ createdAt: -1 }).limit(5).lean(),
+    PickupRequestModel.aggregate<{
+      requestId: string;
+      requestNumber: string;
+      status: string;
+      note: string;
+      at: Date;
+    }>([
+      { $match: { customerId: userId } },
+      { $unwind: '$timeline' },
+      { $sort: { 'timeline.at': -1 } },
+      { $limit: 8 },
+      {
+        $project: {
+          _id: 0,
+          requestId: { $toString: '$_id' },
+          requestNumber: 1,
+          status: '$timeline.status',
+          note: '$timeline.note',
+          at: '$timeline.at',
+        },
+      },
+    ]),
   ]);
 
   const statusMap = new Map(statusAgg.map((s) => [s._id, s.count]));
+  const total = statusAgg.reduce((sum, s) => sum + s.count, 0);
+  const completed = statusMap.get('COMPLETED') ?? 0;
+  const closed = (statusMap.get('CANCELLED') ?? 0) + (statusMap.get('REJECTED') ?? 0);
   return {
     counts: {
-      total: statusAgg.reduce((sum, s) => sum + s.count, 0),
+      total,
+      pending: Math.max(0, total - completed - closed),
       requested: statusMap.get('REQUESTED') ?? 0,
       approved: statusMap.get('APPROVED') ?? 0,
       scheduled: statusMap.get('SCHEDULED') ?? 0,
@@ -228,10 +260,12 @@ export async function getCustomerStats(userId: string) {
       rejected: statusMap.get('REJECTED') ?? 0,
     },
     totalSpent: paymentAgg[0]?.totalSpent ?? 0,
+    paymentCount: paymentAgg[0]?.count ?? 0,
     recycledKg: recyclableAgg[0]?.recyclableKg ?? 0,
     collectedKg: recyclableAgg[0]?.collectedKg ?? 0,
     monthlySeries: fillMonthly(months, monthlyRequests, ['requests']),
     recentRequests,
+    recentActivities,
   };
 }
 

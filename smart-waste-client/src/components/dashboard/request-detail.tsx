@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -16,9 +16,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RequestStatusBadge, PaymentStatusBadge } from '@/components/shared/status-badge';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, apiList, ApiClientError } from '@/lib/api';
 import { formatCurrency, formatDate, formatWeight, REQUEST_STATUS_META } from '@/lib/format';
-import type { PickupRequest, Role } from '@/lib/types';
+import type { Payment, PickupRequest, Role } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 const MAIN_STEPS = ['REQUESTED', 'APPROVED', 'SCHEDULED', 'COLLECTED', 'AWAITING_PAYMENT', 'PAID', 'COMPLETED'] as const;
@@ -82,6 +82,25 @@ export function RequestDetail({
 }) {
   const [request, setRequest] = useState<PickupRequest>(initialRequest);
   const [refreshing, setRefreshing] = useState(false);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(role === 'customer');
+  const [paymentsError, setPaymentsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (role !== 'customer') return;
+    let active = true;
+    apiList<Payment>('/payments', { page: 1, limit: 100, search: request.requestNumber })
+      .then(({ data }) => {
+        if (active) setPayments(data.filter((payment) => payment.requestId === request._id));
+      })
+      .catch((error: unknown) => {
+        if (active) setPaymentsError(error instanceof ApiClientError ? error.message : 'Could not load payment details');
+      })
+      .finally(() => {
+        if (active) setPaymentsLoading(false);
+      });
+    return () => { active = false; };
+  }, [role, request._id, request.requestNumber]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -167,6 +186,16 @@ export function RequestDetail({
                   ))}
                 </tbody>
               </table>
+              <div className="mt-3 flex flex-wrap justify-end gap-x-6 gap-y-1 border-t pt-3 text-sm">
+                <span className="text-muted-foreground">
+                  Estimated total: <strong className="text-foreground">{formatWeight(request.items.reduce((sum, item) => sum + item.estimatedKg, 0))}</strong>
+                </span>
+                {request.items.some((item) => item.actualKg != null) && (
+                  <span className="font-medium text-forest-800">
+                    Final weight: {formatWeight(request.items.reduce((sum, item) => sum + (item.actualKg ?? 0), 0))}
+                  </span>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -232,6 +261,38 @@ export function RequestDetail({
               {request.paidAt && <p className="text-xs font-medium text-emerald-700">Paid on {formatDate(request.paidAt, true)}</p>}
             </CardContent>
           </Card>
+
+          {role === 'customer' && (
+            <Card className="surface-card">
+              <CardHeader>
+                <CardTitle className="text-base">Payment details</CardTitle>
+                <CardDescription>Payment attempts linked to this pickup request</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {paymentsLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading payment details…</p>
+                ) : paymentsError ? (
+                  <p className="text-sm text-destructive">{paymentsError}</p>
+                ) : payments.length ? (
+                  payments.map((payment) => (
+                    <Link key={payment._id} href={`/dashboard/payments/${payment._id}`} className="block rounded-lg border p-3 transition-colors hover:bg-muted/30">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-xs font-semibold">{payment.transactionId}</span>
+                        <PaymentStatusBadge status={payment.status} />
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>{payment.gateway} · Attempt #{payment.attemptNumber}</span>
+                        <span>{formatCurrency(payment.amount)} {payment.currency}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">{formatDate(payment.paidAt || payment.createdAt, true)}</p>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No payment attempts for this request yet.</p>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="surface-card">
             <CardHeader><CardTitle className="text-base">Pickup details</CardTitle></CardHeader>

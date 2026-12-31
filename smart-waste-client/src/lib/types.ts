@@ -226,6 +226,7 @@ export interface AdminStats {
 export interface CustomerStats {
   counts: {
     total: number;
+    pending: number;
     requested: number;
     approved: number;
     scheduled: number;
@@ -237,10 +238,18 @@ export interface CustomerStats {
     rejected: number;
   };
   totalSpent: number;
+  paymentCount: number;
   recycledKg: number;
   collectedKg: number;
   monthlySeries: MonthlyPoint[];
   recentRequests: PickupRequest[];
+  recentActivities: Array<{
+    requestId: string;
+    requestNumber: string;
+    status: RequestStatus;
+    note: string;
+    at: string;
+  }>;
 }
 
 export interface OperatorStats {

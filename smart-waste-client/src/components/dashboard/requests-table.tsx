@@ -11,7 +11,7 @@ import { RequestStatusBadge, PaymentStatusBadge } from '@/components/shared/stat
 import { EmptyState, ErrorState, PageLoading } from '@/components/shared/states';
 import { PaginationBar } from '@/components/shared/pagination';
 import { apiList, ApiClientError } from '@/lib/api';
-import { formatCurrency, formatDate, REQUEST_STATUS_META } from '@/lib/format';
+import { formatCurrency, formatDate, formatWeight, REQUEST_STATUS_META } from '@/lib/format';
 import type { PaginationMeta, PickupRequest, Role } from '@/lib/types';
 
 const STATUS_OPTIONS = Object.entries(REQUEST_STATUS_META).map(([value, meta]) => ({
@@ -171,7 +171,14 @@ export function RequestsTable({
                   )}
                   <td className="px-4 py-3.5">
                     <p className="max-w-[220px] truncate">{r.items.map((i) => `${i.categoryName} (${i.estimatedKg} kg)`).join(', ')}</p>
-                    <p className="text-xs text-muted-foreground">{r.items.length} category/ries</p>
+                    <p className="text-xs text-muted-foreground">
+                      Estimated {formatWeight(r.items.reduce((total, item) => total + item.estimatedKg, 0))}
+                    </p>
+                    {r.items.some((item) => item.actualKg != null) && (
+                      <p className="text-xs font-medium text-forest-800">
+                        Final {formatWeight(r.items.reduce((total, item) => total + (item.actualKg ?? 0), 0))}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3.5">
                     <p>{formatDate(r.preferredDate)}</p>

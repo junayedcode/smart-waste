@@ -255,11 +255,26 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
                       <Label>Category</Label>
                       <Select
                         value={current?.categoryId || ''}
-                        onValueChange={(value) => setValue(`items.${index}.categoryId`, value, { shouldValidate: true })}
+                        onValueChange={(value) => {
+                          const duplicate = watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === value);
+                          if (duplicate) {
+                            toast.error('Each waste category can only be selected once');
+                            return;
+                          }
+                          setValue(`items.${index}.categoryId`, value, { shouldValidate: true, shouldDirty: true });
+                        }}
                       >
                         <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                         <SelectContent>
-                          {categories.map((c) => <SelectItem key={c._id} value={c._id}>{c.name} — {formatCurrency(c.pricePerKg)}/kg</SelectItem>)}
+                          {categories.map((c) => (
+                            <SelectItem
+                              key={c._id}
+                              value={c._id}
+                              disabled={c._id !== current?.categoryId && watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === c._id)}
+                            >
+                              {c.name} — {formatCurrency(c.pricePerKg)}/kg
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
