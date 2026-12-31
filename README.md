@@ -163,6 +163,29 @@ List endpoints support `page`, `limit`, `search`, `sort`, `status`, `paymentStat
 5. **Payments**: update SSLCommerz callback URLs to the deployed domains and switch `SSLCOMMERZ_MODE=production` only with live store credentials.
 6. **HTTPS**: required in production so Better Auth session cookies (`secure: true`) and SSLCommerz callbacks work correctly.
 
+### Vercel backend project
+
+Deploy `smart-waste-server` as a separate Vercel project from this repository. Set the Vercel project's **Root Directory** to `smart-waste-server` and its Framework Preset to Express. The server's `src/app.ts` exports the Express app for Vercel; MongoDB is connected lazily and reused by warm function instances. Keep `npm run dev` for local server development.
+
+Set these server project variables in Vercel (Production and Preview as appropriate):
+
+- `NODE_ENV=production`
+- `MONGODB_URI`, optional `MONGODB_DB`
+- `BETTER_AUTH_SECRET`, `JWT_SECRET` (different random secrets, at least 32 characters), optional `JWT_EXPIRES_IN`
+- `CLIENT_URL` and `BETTER_AUTH_URL` to the same deployed frontend origin
+- `API_URL` to the deployed backend origin
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google OAuth
+- Optional `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- Optional `GEMINI_API_KEY`, `GEMINI_MODEL`
+- Optional `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWD`, `SSLCOMMERZ_MODE`
+
+Set these frontend project variables in Vercel:
+
+- `BACKEND_URL` and `NEXT_PUBLIC_API_URL` to the deployed backend origin
+- `NEXT_PUBLIC_SITE_URL` to the deployed frontend origin
+
+In Google Cloud Console, set the authorized JavaScript origin to the deployed frontend origin and the authorized redirect URI to `${BETTER_AUTH_URL}/api/auth/callback/google`. Do not put OAuth secrets in frontend variables. MongoDB Atlas must allow connections from Vercel (or use an appropriate network access policy).
+
 ## Results
 
 - `smart-waste-server`: `npm run typecheck` ✓, `npm run build` ✓, `npm test` ✓ (16 unit tests)

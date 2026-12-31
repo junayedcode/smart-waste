@@ -26,6 +26,7 @@ export async function createOperator(input: {
     { $set: { role: 'operator', isActive: true, ...(input.phone ? { phone: input.phone } : {}) } },
     { new: true }
   ).lean();
+  if (!operator) throw ApiError.conflict('Could not assign the operator role to the new account');
 
   return operator;
 }
@@ -69,8 +70,8 @@ export async function listOperators(query: {
   const countMap = new Map(assignmentCounts.map((c) => [c._id, c]));
   const items = operators.map((op) => ({
     ...op,
-    assignedRequests: countMap.get(op._id)?.total ?? 0,
-    activeRequests: countMap.get(op._id)?.active ?? 0,
+    assignedRequests: countMap.get(String(op._id))?.total ?? 0,
+    activeRequests: countMap.get(String(op._id))?.active ?? 0,
   }));
   return { items, meta: buildPaginationMeta(total, page, limit) };
 }

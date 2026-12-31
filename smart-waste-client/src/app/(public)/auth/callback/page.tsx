@@ -17,6 +17,19 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     let active = true;
     const attempt = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const oauthError = params.get('error');
+      if (oauthError) {
+        if (active) {
+          setError(
+            oauthError === 'access_denied'
+              ? 'Google sign-in was cancelled. You can try again when you are ready.'
+              : 'Google sign-in could not be completed. Please try again.'
+          );
+        }
+        return;
+      }
+
       for (let i = 0; i < 8; i++) {
         try {
           const user = await apiFetch<User>('/me');

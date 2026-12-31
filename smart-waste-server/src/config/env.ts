@@ -33,13 +33,13 @@ export const env = {
   port: Number(process.env.PORT ?? 5000),
   nodeEnv,
   isProduction,
-  clientUrl: required('CLIENT_URL', 'http://localhost:3000'),
-  apiUrl: required('API_URL', 'http://localhost:5000'),
-  mongodbUri: required('MONGODB_URI', 'mongodb://127.0.0.1:27017/smart-waste'),
+  clientUrl: required('CLIENT_URL', isProduction ? undefined : 'http://localhost:3000'),
+  apiUrl: required('API_URL', isProduction ? undefined : 'http://localhost:5000'),
+  mongodbUri: required('MONGODB_URI', isProduction ? undefined : 'mongodb://127.0.0.1:27017/smart-waste'),
   mongodbDb: process.env.MONGODB_DB,
   betterAuthSecret,
   // Browser-facing origin (client proxy forwards /api/auth/* to this backend).
-  betterAuthUrl: required('BETTER_AUTH_URL', 'http://localhost:3000'),
+  betterAuthUrl: required('BETTER_AUTH_URL', isProduction ? undefined : 'http://localhost:3000'),
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
@@ -53,6 +53,16 @@ export const env = {
   geminiApiKey: process.env.GEMINI_API_KEY ?? '',
   geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
 } as const;
+
+if (isProduction) {
+  const publicOrigins = [env.clientUrl, env.apiUrl, env.betterAuthUrl].map((value) => new URL(value));
+  if (publicOrigins.some((url) => url.protocol !== 'https:' || ['localhost', '127.0.0.1'].includes(url.hostname))) {
+    throw new Error('CLIENT_URL, API_URL and BETTER_AUTH_URL must be public HTTPS URLs in production');
+  }
+  if (publicOrigins[0].origin !== publicOrigins[2].origin) {
+    throw new Error('CLIENT_URL and BETTER_AUTH_URL must use the same frontend origin in production');
+  }
+}
 
 export const integrations = {
   google: Boolean(env.googleClientId && env.googleClientSecret),

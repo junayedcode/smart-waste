@@ -96,7 +96,7 @@ async function findOwnedRequest(user: AuthUser, id: string): Promise<HydratedDoc
 
 async function notifyAdmins(input: { title: string; message: string; type?: 'info' | 'success' | 'warning'; link?: string }) {
   const admins = await UserModel.find({ role: 'admin', isActive: true }).select('_id').lean();
-  await notifyUsers(admins.map((a) => a._id), input);
+  await notifyUsers(admins.map((a) => String(a._id)), input);
 }
 
 export async function listRequests(user: AuthUser, query: RequestQuery) {
@@ -244,7 +244,7 @@ export async function approveAndAssign(admin: AuthUser, id: string, operatorId: 
   const operator = await resolveActiveOperator(operatorId);
 
   request.status = 'APPROVED';
-  request.assignedOperatorId = operator._id;
+  request.assignedOperatorId = String(operator._id);
   request.assignedOperatorName = operator.name;
   request.rejectionReason = undefined;
   request.timeline.push(timelineEntry('APPROVED', `Approved and assigned to ${operator.name}`, admin));
@@ -258,7 +258,7 @@ export async function approveAndAssign(admin: AuthUser, id: string, operatorId: 
     link: '/dashboard/requests',
   });
   await createNotification({
-    userId: operator._id,
+    userId: String(operator._id),
     title: 'New pickup assignment',
     message: `You have been assigned to ${request.requestNumber}. Please confirm the pickup schedule.`,
     type: 'success',
@@ -294,7 +294,7 @@ export async function reassignRequest(admin: AuthUser, id: string, operatorId: s
   const previousOperatorName = request.assignedOperatorName;
 
   request.status = 'APPROVED';
-  request.assignedOperatorId = operator._id;
+  request.assignedOperatorId = String(operator._id);
   request.assignedOperatorName = operator.name;
   request.scheduledPickupAt = null;
   request.scheduleNotes = undefined;
@@ -315,13 +315,13 @@ export async function reassignRequest(admin: AuthUser, id: string, operatorId: s
     link: '/dashboard/requests',
   });
   await createNotification({
-    userId: operator._id,
+    userId: String(operator._id),
     title: 'New pickup assignment',
     message: `You have been assigned to ${request.requestNumber}. Please confirm the pickup schedule.`,
     type: 'success',
     link: '/operator/requests',
   });
-  if (previousOperatorId && previousOperatorId !== operator._id) {
+  if (previousOperatorId && previousOperatorId !== String(operator._id)) {
     await createNotification({
       userId: previousOperatorId,
       title: 'Assignment removed',

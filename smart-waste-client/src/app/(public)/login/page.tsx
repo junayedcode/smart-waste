@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthShell } from '@/components/public/auth-shell';
+import { GoogleSignInButton } from '@/components/public/google-sign-in-button';
 import { Suspense } from 'react';
 
 const loginSchema = z.object({
@@ -26,7 +27,7 @@ function homeForRole(role: Role) {
   return role === 'admin' ? '/admin/dashboard' : role === 'operator' ? '/operator/dashboard' : '/dashboard';
 }
 
-function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+function LoginForm({ googleEnabled }: { googleEnabled: boolean | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
@@ -104,18 +105,16 @@ function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />} Log in
         </Button>
 
-        {googleEnabled && (
-          <>
-            <div className="relative py-1 text-center text-xs uppercase text-muted-foreground">
-              <span className="relative z-10 bg-background px-3">or</span>
-              <span className="absolute left-0 top-1/2 h-px w-full bg-border" />
-            </div>
-            <Button type="button" variant="outline" className="w-full" onClick={() => void signInGoogle()} disabled={submitting || googleLoading}>
-              {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
-            </Button>
-          </>
-        )}
+        <div className="relative py-1 text-center text-xs uppercase text-muted-foreground">
+          <span className="relative z-10 bg-background px-3">or</span>
+          <span className="absolute left-0 top-1/2 h-px w-full bg-border" />
+        </div>
+        <GoogleSignInButton
+          availability={googleEnabled === null ? 'checking' : googleEnabled ? 'ready' : 'unavailable'}
+          loading={googleLoading}
+          disabled={submitting}
+          onClick={() => void signInGoogle()}
+        />
 
         <p className="pt-2 text-center text-xs text-muted-foreground">
           Operator and admin accounts are provisioned by an administrator.
@@ -126,7 +125,7 @@ function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 }
 
 export default function LoginPage() {
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   useEffect(() => {
     apiFetch<AuthConfig>('/config/auth')
       .then((config) => setGoogleEnabled(config.googleEnabled))

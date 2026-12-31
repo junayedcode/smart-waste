@@ -17,18 +17,19 @@ import requestRoutes from './routes/requests';
 import paymentRoutes from './routes/payments';
 import miscRoutes from './routes/misc';
 import recyclingCenterRoutes from './routes/recyclingCenters';
+import { connectDatabase } from './config/db';
 
-export function createApp(authHandler?: RequestHandler) {
+const connectDatabaseForRequest: RequestHandler = (_req, _res, next) => {
+  connectDatabase().then(() => next()).catch(next);
+};
+
+export function createApp(authHandler?: RequestHandler, connectOnRequest = false) {
   const app = express();
   app.set('trust proxy', 1);
 
   const allowedOrigins = new Set([
-    env.clientUrl,
-    env.apiUrl,
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:5000',
-    'http://127.0.0.1:5000',
+    new URL(env.clientUrl).origin,
+    ...(!env.isProduction ? ['http://localhost:3000', 'http://127.0.0.1:3000'] : []),
   ]);
 
   app.use(
@@ -43,6 +44,9 @@ export function createApp(authHandler?: RequestHandler) {
     })
   );
 
+  // Respond to CORS preflights without opening a database connection.
+  if (connectOnRequest) app.use(connectDatabaseForRequest);
+
   const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100,
@@ -52,7 +56,14 @@ export function createApp(authHandler?: RequestHandler) {
   app.use('/api/auth', authLimiter);
 
   // Better Auth owns /api/auth/* and reads the raw request stream.
-  app.use('/api/auth', authHandler ?? toNodeHandler(getAuth()));
+  app.use('/api/auth', (req, res, next) => {
+    try {
+      const handler = authHandler ?? toNodeHandler(getAuth());
+      return handler(req, res, next);
+    } catch (error) {
+      return next(error);
+    }
+  });
 
   app.use(helmet());
   app.use(express.json({ limit: '1mb' }));
@@ -77,3 +88,8 @@ export function createApp(authHandler?: RequestHandler) {
   app.use(errorHandler);
   return app;
 }
+
+// Vercel detects this Express export from the backend project's src/app.ts.
+// The request middleware above initializes MongoDB once per warm function instance.
+const vercelApp = createApp(undefined, true);
+export default vercelApp;

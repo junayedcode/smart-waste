@@ -22,8 +22,7 @@ function toWebHeaders(req: Request): Headers {
 }
 
 async function findStoredUser(id: string): Promise<IUser | null> {
-  // Better Auth's MongoDB adapter stores 24-character user IDs as BSON ObjectIds,
-  // while this read-only Mongoose projection declares _id as a string.
+  // Better Auth's MongoDB adapter stores 24-character user IDs as BSON ObjectIds.
   if (/^[\da-f]{24}$/i.test(id)) {
     const user = await getDb().collection('user').findOne({ _id: new Types.ObjectId(id) });
     if (user) return user as unknown as IUser;

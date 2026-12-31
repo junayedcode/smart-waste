@@ -12,6 +12,7 @@ import {
   validateGatewayPayment,
 } from '../src/utils/paymentValidation';
 import { PaymentModel } from '../src/models/Payment';
+import { UserModel } from '../src/models/User';
 import { isValidImageBuffer } from '../src/utils/uploadValidation';
 
 const customerA: AuthUser = {
@@ -45,6 +46,15 @@ describe('payment ownership authorization', () => {
     assert.throws(() => assertCustomerOwnsPayment(payment, operator), (error: unknown) =>
       error instanceof ApiError && error.statusCode === 404
     );
+  });
+});
+
+describe('Better Auth MongoDB user identifiers', () => {
+  it('casts string Better Auth IDs to BSON ObjectIds for role and profile lookups', () => {
+    const id = new Types.ObjectId().toHexString();
+    assert.equal(UserModel.schema.path('_id').instance, 'ObjectId');
+    assert.equal(String(UserModel.findById(id).cast()._id), id);
+    assert.equal(String(UserModel.findOne({ _id: id, role: 'operator' }).cast()._id), id);
   });
 });
 

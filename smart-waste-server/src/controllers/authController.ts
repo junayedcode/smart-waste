@@ -52,7 +52,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
   sendSuccess(
     res,
     {
-      id: updated._id,
+      id: String(updated._id),
       name: updated.name,
       email: updated.email,
       role: updated.role,

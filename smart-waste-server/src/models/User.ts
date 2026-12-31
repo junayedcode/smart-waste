@@ -1,8 +1,8 @@
-import mongoose, { Schema, type Model } from 'mongoose';
+import mongoose, { Schema, Types, type Model } from 'mongoose';
 import type { Role } from '../types';
 
 export interface IUser {
-  _id: string;
+  _id: Types.ObjectId;
   name: string;
   email: string;
   role: Role;
@@ -16,12 +16,12 @@ export interface IUser {
 
 /**
  * Mirrors Better Auth's `user` collection (read-only projection used for RBAC,
- * operator management and aggregation). Never write roles through Mongoose from
- * public endpoints; only the admin operator service may change a user's role.
+ * operator management and aggregation). Better Auth stores these IDs as BSON
+ * ObjectIds. Never write roles through public endpoints; only admin services may.
  */
 const userSchema = new Schema<IUser>(
   {
-    _id: { type: String, required: true },
+    _id: { type: Schema.Types.ObjectId, required: true },
     name: String,
     email: String,
     role: { type: String, enum: ['customer', 'operator', 'admin'], default: 'customer' },

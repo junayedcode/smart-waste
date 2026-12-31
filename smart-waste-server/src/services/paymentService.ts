@@ -196,7 +196,7 @@ async function confirmValidPayment(
     });
   }
   const admins = await UserModel.find({ role: 'admin', isActive: true }).select('_id').lean();
-  await notifyUsers(admins.map((a) => a._id), {
+  await notifyUsers(admins.map((a) => String(a._id)), {
     title: 'Payment received',
     message: `৳${payment.amount} received for ${result.requestDetails.requestNumber}.`,
     type: 'success',

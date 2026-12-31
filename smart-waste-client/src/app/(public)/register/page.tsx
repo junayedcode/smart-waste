@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthShell } from '@/components/public/auth-shell';
+import { GoogleSignInButton } from '@/components/public/google-sign-in-button';
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Enter your full name').max(100),
@@ -30,7 +31,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -124,18 +125,16 @@ export default function RegisterPage() {
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />} Create customer account
         </Button>
 
-        {googleEnabled && (
-          <>
-            <div className="relative py-1 text-center text-xs uppercase text-muted-foreground">
-              <span className="relative z-10 bg-background px-3">or</span>
-              <span className="absolute left-0 top-1/2 h-px w-full bg-border" />
-            </div>
-            <Button type="button" variant="outline" className="w-full" onClick={() => void signInGoogle()} disabled={submitting || googleLoading}>
-              {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
-            </Button>
-          </>
-        )}
+        <div className="relative py-1 text-center text-xs uppercase text-muted-foreground">
+          <span className="relative z-10 bg-background px-3">or</span>
+          <span className="absolute left-0 top-1/2 h-px w-full bg-border" />
+        </div>
+        <GoogleSignInButton
+          availability={googleEnabled === null ? 'checking' : googleEnabled ? 'ready' : 'unavailable'}
+          loading={googleLoading}
+          disabled={submitting}
+          onClick={() => void signInGoogle()}
+        />
       </form>
     </AuthShell>
   );

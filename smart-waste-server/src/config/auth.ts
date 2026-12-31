@@ -17,7 +17,8 @@ export function getAuth() {
     secret: env.betterAuthSecret,
     baseURL: env.betterAuthUrl,
     basePath: '/api/auth',
-    trustedOrigins: [env.clientUrl, env.apiUrl],
+    // Browser auth and Google OAuth callbacks use the frontend origin; API_URL is the backend origin.
+    trustedOrigins: [new URL(env.clientUrl).origin],
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,

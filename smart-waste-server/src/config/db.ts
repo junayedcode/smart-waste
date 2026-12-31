@@ -3,18 +3,39 @@ import { MongoClient, type Db } from 'mongodb';
 import { env } from './env';
 
 let mongoClient: MongoClient | null = null;
+let connectionPromise: Promise<void> | null = null;
 
 export async function connectDatabase(): Promise<void> {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(env.mongodbUri, {
-    dbName: env.mongodbDb,
-    serverSelectionTimeoutMS: 10000,
+  if (mongoose.connection.readyState === 1 && mongoClient) return;
+  if (connectionPromise) return connectionPromise;
+
+  connectionPromise = (async () => {
+    mongoose.set('strictQuery', true);
+    if (mongoose.connection.readyState !== 1) {
+      await mongoose.connect(env.mongodbUri, {
+        dbName: env.mongodbDb,
+        serverSelectionTimeoutMS: 10000,
+      });
+    }
+
+    if (!mongoClient) {
+      const client = new MongoClient(env.mongodbUri, {
+        serverSelectionTimeoutMS: 10000,
+      });
+      try {
+        await client.connect();
+        mongoClient = client;
+      } catch (error) {
+        await client.close().catch(() => undefined);
+        throw error;
+      }
+    }
+  })().catch((error) => {
+    connectionPromise = null;
+    throw error;
   });
 
-  mongoClient = new MongoClient(env.mongodbUri, {
-    serverSelectionTimeoutMS: 10000,
-  });
-  await mongoClient.connect();
+  return connectionPromise;
 }
 
 export function getMongoClient(): MongoClient {
@@ -38,4 +59,5 @@ export async function disconnectDatabase(): Promise<void> {
     await mongoClient.close();
     mongoClient = null;
   }
+  connectionPromise = null;
 }
