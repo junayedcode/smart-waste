@@ -43,6 +43,8 @@ export function PaymentsTable() {
   const loadPayable = useCallback(async () => {
     try {
       const result = await apiList<PickupRequest>('/requests', { status: 'AWAITING_PAYMENT', limit: 100 });
+      // Allow retry when a previous attempt failed/cancelled (paymentStatus FAILED/UNPAID).
+      // Hide only while a session is actively pending or already paid.
       setPayable(result.data.filter((r) => r.paymentStatus !== 'PENDING' && r.paymentStatus !== 'PAID'));
     } catch {
       setPayable([]);

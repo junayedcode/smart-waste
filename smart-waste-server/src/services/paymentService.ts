@@ -312,10 +312,14 @@ export async function verifyPayment(user: AuthUser, tranId: string, valId?: stri
     await markRequestPaid(payment);
     return payment;
   }
-  if (!valId) throw ApiError.badRequest('Missing gateway validation ID (val_id)');
+  if (valId) {
+    const validation = await callGatewayValidation(valId);
+    return confirmValidPayment(payment, validation, valId);
+  }
 
-  const validation = await callGatewayValidation(valId);
-  return confirmValidPayment(payment, validation, valId);
+  // Localhost/common case: gateway browser return reached the app but webhook (IPN)
+  // cannot reach the local server. Verify server-side via merchant transaction query.
+  return resolveGatewayPaymentOutcome(payment);
 }
 
 export async function markPaymentFailed(user: AuthUser, tranId: string, _reason: string) {

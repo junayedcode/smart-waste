@@ -28,21 +28,26 @@ export function PaymentResult({ type }: { type: 'success' | 'failed' | 'cancelle
     }
     setState('working');
     try {
-      if (type === 'success') {
-        const result = await apiFetch<Payment>('/payments/verify', {
-          method: 'POST',
-          body: { tran_id: tranId, ...(valId ? { val_id: valId } : {}) },
-        });
-        setPayment(result);
-        setState('done');
-      } else {
-        const result = await apiFetch<Payment | null>('/payments/failed', {
-          method: 'POST',
-          body: { tran_id: tranId, reason: reason || (type === 'cancelled' ? 'Payment cancelled by customer' : 'Payment failed') },
-        });
-        setPayment(result);
-        setState('done');
+      // Never trust the browser return page. Always confirm server-side with SSLCommerz.
+      // For success we pass val_id when present; on localhost (no IPN) the server falls
+      // back to merchant transaction query by tran_id.
+      const endpoint = type === 'success' ? '/payments/verify' : '/payments/failed';
+      const result = await apiFetch<Payment | null>(endpoint, {
+        method: 'POST',
+        body: { tran_id: tranId, ...(valId ? { val_id: valId } : {}), reason: reason || (type === 'cancelled' ? 'Payment cancelled by customer' : 'Payment failed') },
+      });
+      setPayment(result);
+      if (type === 'success' && result?.status !== 'PAID') {
+        setState('error');
+        setMessage(result?.status === 'FAILED' ? 'Gateway did not confirm this payment. You can retry.' : 'Payment is not confirmed yet. Please refresh/try verification again.');
+        return;
       }
+      if (type !== 'success' && result?.status === 'PAID') {
+        // Gateway actually confirmed it (e.g. user hit cancel but payment succeeded).
+        setState('done');
+        return;
+      }
+      setState('done');
     } catch (err) {
       setState('error');
       setMessage(err instanceof ApiClientError ? err.message : 'Could not confirm your payment status.');
