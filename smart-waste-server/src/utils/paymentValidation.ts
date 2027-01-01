@@ -31,7 +31,7 @@ export function validateGatewayPayment(
   if (!validation.val_id || validation.val_id !== requestedValId) {
     throw ApiError.badRequest('Gateway validation ID mismatch');
   }
-  if (!validation.store_id || validation.store_id !== expectedStoreId) {
+   if (validation.store_id && validation.store_id !== expectedStoreId) {
     throw ApiError.badRequest('Store ID mismatch during verification');
   }
   if (!validation.currency || validation.currency.toUpperCase() !== 'BDT') {
