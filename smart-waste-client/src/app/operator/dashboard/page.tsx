@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { StatsCard } from '@/components/shared/stats-card';
 import { RequestStatusBadge } from '@/components/shared/status-badge';
 import { EmptyState } from '@/components/shared/states';
-import { MonthlyRequestsChart, StatusDistributionChart } from '@/components/shared/charts';
+import { CategoryDistributionChart, MonthlyRequestsChart, StatusDistributionChart, WasteBreakdownChart } from '@/components/shared/charts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency, formatDate, formatWeight } from '@/lib/format';
@@ -26,16 +26,22 @@ export default async function OperatorDashboardPage() {
         action={<Button asChild><Link href="/operator/requests"><ClipboardList className="h-4 w-4" /> Assigned requests</Link></Button>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatsCard label="Assigned requests" value={stats?.counts.total ?? 0} hint={`${actionable} need action`} icon={ClipboardList} />
+        <StatsCard label="New (approved)" value={stats?.counts.approved ?? 0} hint="Need scheduling" icon={ClipboardList} />
+        <StatsCard label="Scheduled" value={stats?.counts.scheduled ?? 0} hint="Confirmed pickups" icon={ClipboardList} />
+        <StatsCard label="Collected" value={stats?.counts.collected ?? 0} hint="Awaiting payment request/processing" icon={Scale} />
         <StatsCard label="Completed" value={stats?.counts.completed ?? 0} hint="Fully recycled" icon={CheckCircle2} />
-        <StatsCard label="Collected weight" value={formatWeight(stats?.collectedKg ?? 0)} hint="Actual weighed total" icon={Scale} />
-        <StatsCard label="Recyclable" value={formatWeight(stats?.recyclableKg ?? 0)} hint={`${formatWeight(stats?.nonRecyclableKg ?? 0)} non-recyclable`} icon={Recycle} />
+        <StatsCard label="Collected (kg)" value={formatWeight(stats?.collectedKg ?? 0)} hint={`${formatWeight(stats?.recyclableKg ?? 0)} recyclable`} icon={Recycle} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8"><MonthlyRequestsChart data={stats?.monthlySeries ?? []} title="Monthly assignments" /></div>
+        <div className="lg:col-span-8"><MonthlyRequestsChart data={stats?.monthlySeries ?? []} title="Monthly assignments & collected weight" showWeight /></div>
         <div className="lg:col-span-4"><StatusDistributionChart data={stats?.statusDistribution ?? []} /></div>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <CategoryDistributionChart data={stats?.categoryDistribution ?? []} />
+        <WasteBreakdownChart recyclableKg={stats?.recyclableKg ?? 0} nonRecyclableKg={stats?.nonRecyclableKg ?? 0} />
       </div>
 
       <Card className="surface-card">

@@ -144,7 +144,8 @@ async function seed() {
     if (exists) {
       console.log(`Admin ${adminEmail} already exists; skipping creation`);
     } else {
-      const signUp = await getAuth().api.signUpEmail({
+      const auth = await getAuth();
+      const signUp = await auth.api.signUpEmail({
         body: { name: adminName, email: adminEmail, password: adminPassword },
       });
       if (!signUp?.user?.id) throw new Error('Better Auth failed to create the admin user');

@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import { RequestDetail } from '@/components/dashboard/request-detail';
-import { OperatorRequestActions } from './_components/operator-request-actions';
+import { OperatorRequestDetail } from './_components/operator-request-detail';
 import { apiFetch, ApiClientError } from '@/lib/api';
 import { getServerCookieHeader } from '@/lib/server-api';
 import type { PickupRequest } from '@/lib/types';
@@ -18,12 +17,5 @@ export default async function OperatorRequestDetailPage({ params }: { params: Pr
     throw err;
   }
 
-  return (
-    <RequestDetail
-      initialRequest={request}
-      role="operator"
-      backHref="/operator/requests"
-      actions={(req, refresh) => <OperatorRequestActions request={req} refresh={refresh} />}
-    />
-  );
+  return <OperatorRequestDetail initialRequest={request} />;
 }

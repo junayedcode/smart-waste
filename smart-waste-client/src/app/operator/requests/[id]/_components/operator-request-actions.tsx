@@ -34,7 +34,8 @@ export function OperatorRequestActions({
   refresh: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
-  const [scheduleAt, setScheduleAt] = useState('');
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [timeSlot, setTimeSlot] = useState('');
   const [scheduleNotes, setScheduleNotes] = useState('');
   const [actuals, setActuals] = useState<Record<string, string>>(() =>
     Object.fromEntries(request.items.map((i) => [i._id, i.actualKg != null ? String(i.actualKg) : String(i.estimatedKg)]))
@@ -99,24 +100,30 @@ export function OperatorRequestActions({
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="schedule-at">Scheduled pickup date & time <span className="text-destructive">*</span></Label>
-                <Input
-                  id="schedule-at"
-                  type="datetime-local"
-                  value={scheduleAt}
-                  onChange={(e) => setScheduleAt(e.target.value)}
-                  min={new Date(Date.now() - 5 * 60 * 1000).toISOString().slice(0, 16)}
-                />
+                <Label htmlFor="schedule-date">Scheduled date <span className="text-destructive">*</span></Label>
+                <Input id="schedule-date" type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={new Date().toISOString().slice(0,10)} />
               </div>
               <div className="space-y-1.5">
+                <Label>Time slot <span className="text-destructive">*</span></Label>
+                <Select value={timeSlot} onValueChange={setTimeSlot}>
+                  <SelectTrigger><SelectValue placeholder="Select time slot" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Morning (8AM - 12PM)">Morning (8AM - 12PM)</SelectItem>
+                    <SelectItem value="Afternoon (12PM - 4PM)">Afternoon (12PM - 4PM)</SelectItem>
+                    <SelectItem value="Evening (4PM - 7PM)">Evening (4PM - 7PM)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="schedule-notes">Notes (optional)</Label>
                 <Input id="schedule-notes" value={scheduleNotes} onChange={(e) => setScheduleNotes(e.target.value)} placeholder="Crew details, arrival window…" maxLength={500} />
               </div>
             </div>
             <Button
-              disabled={busy === 'schedule' || !scheduleAt}
+              disabled={busy === 'schedule' || !scheduleDate || !timeSlot}
               onClick={() => void act('schedule', 'POST', `/requests/${request._id}/schedule`, {
-                scheduledPickupAt: new Date(scheduleAt).toISOString(),
+                scheduledDate: scheduleDate,
+                timeSlot,
                 notes: scheduleNotes.trim() || undefined,
               }, 'Pickup scheduled')}
             >
@@ -130,7 +137,7 @@ export function OperatorRequestActions({
         <Card className="surface-card border-amber-200 bg-amber-50/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base"><Scale className="h-4 w-4" /> Step 2 — Record collection & actual weights</CardTitle>
-            <CardDescription>Enter the weighed quantity for every category, attach proof and add notes. The server computes the final fee from saved prices.</CardDescription>
+            <CardDescription>Enter the weighed quantity for every category. Proof image and notes are optional. The server computes the final fee from saved prices.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-3">
@@ -168,14 +175,13 @@ export function OperatorRequestActions({
             </div>
             <ImageUploader
               type="proof"
-              label="Collection proof photo"
+              label="Collection proof photo (optional)"
               hint="Photo of weighed material or collection completion"
-              required
               value={proofImageUrl}
               onChange={setProofImageUrl}
             />
             <div className="space-y-1.5">
-              <Label htmlFor="collection-notes">Collection notes <span className="text-destructive">*</span></Label>
+              <Label htmlFor="collection-notes">Collection notes (optional)</Label>
               <Textarea
                 id="collection-notes"
                 value={collectionNotes}
@@ -185,11 +191,11 @@ export function OperatorRequestActions({
               />
             </div>
             <Button
-              disabled={busy === 'collect' || !proofImageUrl || !collectionNotes.trim() || calculatedFinalFee <= 0}
+              disabled={busy === 'collect' || calculatedFinalFee <= 0}
               onClick={() => void act('collect', 'POST', `/requests/${request._id}/collect`, {
                 items: request.items.map((i) => ({ itemId: i._id, actualKg: Number(actuals[i._id]) || 0 })),
-                proofImageUrl,
-                notes: collectionNotes.trim(),
+                proofImageUrl: proofImageUrl || undefined,
+                notes: collectionNotes.trim() || undefined,
               }, 'Collection recorded and final fee calculated')}
             >
               {busy === 'collect' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scale className="h-4 w-4" />} Record collection

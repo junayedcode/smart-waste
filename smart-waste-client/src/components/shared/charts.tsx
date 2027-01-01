@@ -26,11 +26,13 @@ export function MonthlyRequestsChart({
   title = 'Monthly requests',
   description = 'Pickup requests created over the last 6 months',
   showRevenue = false,
+  showWeight = false,
 }: {
   data: MonthlyPoint[];
   title?: string;
   description?: string;
   showRevenue?: boolean;
+  showWeight?: boolean;
 }) {
   const chartData = data.map((d) => ({ ...d, label: formatMonth(d.month) }));
   return (
@@ -41,21 +43,24 @@ export function MonthlyRequestsChart({
       </CardHeader>
       <CardContent className="h-64 pt-4">
         <ResponsiveContainer width="100%" height="100%">
-          {showRevenue ? (
+          {showRevenue || showWeight ? (
             <ComposedChart data={chartData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE4" vertical={false} />
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6B7A6E' }} axisLine={false} tickLine={false} />
               <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#6B7A6E' }} axisLine={false} tickLine={false} allowDecimals={false} />
               <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#6B7A6E' }} axisLine={false} tickLine={false} />
               <Tooltip
-                formatter={(value, name) =>
-                  name === 'revenue' ? [formatCurrency(Number(value)), 'Revenue'] : [Number(value), 'Requests']
-                }
+                formatter={(value, name) => {
+                  if (name === 'revenue') return [formatCurrency(Number(value)), 'Revenue'];
+                  if (name === 'weightKg') return [`${Number(value).toFixed(2)} kg`, 'Collected weight'];
+                  return [Number(value), 'Requests'];
+                }}
                 contentStyle={{ borderRadius: 10, border: '1px solid #E5ECE4', fontSize: 12 }}
               />
-              <Legend formatter={(v) => (v === 'revenue' ? 'Revenue (৳)' : 'Requests')} />
+              <Legend formatter={(v) => (v === 'revenue' ? 'Revenue (BDT)' : v === 'weightKg' ? 'Collected kg' : 'Requests')} />
               <Bar yAxisId="left" dataKey="requests" fill="#205c3c" radius={[6, 6, 0, 0]} maxBarSize={34} />
-              <Line yAxisId="right" type="monotone" dataKey="revenue" stroke="#c59b63" strokeWidth={2.5} dot={{ r: 3 }} />
+              {showRevenue && <Line yAxisId="right" type="monotone" dataKey="revenue" stroke="#c59b63" strokeWidth={2.5} dot={{ r: 3 }} />}
+              {showWeight && <Line yAxisId="right" type="monotone" dataKey="weightKg" stroke="#5a936b" strokeWidth={2.5} dot={{ r: 3 }} />}
             </ComposedChart>
           ) : (
             <BarChart data={chartData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>

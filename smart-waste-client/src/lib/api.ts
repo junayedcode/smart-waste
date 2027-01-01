@@ -1,3 +1,4 @@
+
 import type { ApiResponse, PaginationMeta } from './types';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
@@ -22,11 +23,15 @@ export type QueryParams = Record<string, QueryValue>;
 
 function buildUrl(path: string, query?: QueryParams, base?: string): string {
   const clean = path.startsWith('/api/') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
-  // Browser requests go through the frontend origin so Better Auth's host-only
-  // session cookie reaches Express even when the two Vercel apps use different
-  // hostnames. Server components can call the backend directly and forward it.
-  const requestBase = base ?? (typeof window !== 'undefined' ? `${window.location.origin}/api/backend` : API_BASE);
+
+  const requestBase =
+    base ??
+    (typeof window !== 'undefined'
+      ? `${window.location.origin}/api/backend`
+      : API_BASE);
+
   const url = new URL(`${requestBase}${clean}`);
+
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -34,6 +39,7 @@ function buildUrl(path: string, query?: QueryParams, base?: string): string {
       }
     });
   }
+
   return url.toString();
 }
 
@@ -47,10 +53,15 @@ interface RequestOptions {
   base?: string;
 }
 
-export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
   const { method = 'GET', body, query, headers, signal, cookie, base } = options;
   const isFormData = body instanceof FormData;
-  const res = await fetch(buildUrl(path, query, base), {
+  const url = buildUrl(path, query, base);
+
+  const res = await fetch(url, {
     method,
     credentials: 'include',
     signal,
@@ -64,6 +75,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   });
 
   let payload: ApiResponse<T> | null = null;
+
   try {
     payload = (await res.json()) as ApiResponse<T>;
   } catch {
@@ -71,6 +83,21 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   }
 
   if (!res.ok || !payload?.success) {
+    console.error(
+      '\n========== FULL API ERROR ==========',
+      JSON.stringify(
+        {
+          url,
+          method,
+          status: res.status,
+          error: payload?.error,
+        },
+        null,
+        2
+      ),
+      '\n====================================\n'
+    );
+
     throw new ApiClientError(
       res.status,
       payload?.error?.message || `Request failed (${res.status})`,
@@ -78,12 +105,18 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
       payload?.error?.details
     );
   }
+
   return payload.data;
 }
 
-export async function apiList<T>(path: string, query?: QueryParams, options: Omit<RequestOptions, 'query'> = {}) {
+export async function apiList<T>(
+  path: string,
+  query?: QueryParams,
+  options: Omit<RequestOptions, 'query'> = {}
+) {
   const { method = 'GET', body, headers, signal, cookie, base } = options;
   const isFormData = body instanceof FormData;
+
   const res = await fetch(buildUrl(path, query, base), {
     method,
     credentials: 'include',
@@ -96,21 +129,35 @@ export async function apiList<T>(path: string, query?: QueryParams, options: Omi
     body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     cache: 'no-store',
   });
+
   let payload: ApiResponse<T[]> | null = null;
+
   try {
     payload = (await res.json()) as ApiResponse<T[]>;
   } catch {
     throw new ApiClientError(res.status, 'Unexpected response from server');
   }
+
   if (!res.ok || !payload?.success) {
-    throw new ApiClientError(res.status, payload?.error?.message || `Request failed (${res.status})`);
+    throw new ApiClientError(
+      res.status,
+      payload?.error?.message || `Request failed (${res.status})`
+    );
   }
-  return { data: payload.data, meta: payload.meta as PaginationMeta & { unreadCount?: number } };
+
+  return {
+    data: payload.data,
+    meta: payload.meta as PaginationMeta & { unreadCount?: number },
+  };
 }
 
-export async function uploadImage(file: File, type: 'categories' | 'profiles' | 'waste' | 'proof'): Promise<{ url: string; publicId: string }> {
+export async function uploadImage(
+  file: File,
+  type: 'categories' | 'profiles' | 'waste' | 'proof'
+): Promise<{ url: string; publicId: string }> {
   const formData = new FormData();
   formData.append('file', file);
+
   return apiFetch<{ url: string; publicId: string }>('/upload', {
     method: 'POST',
     query: { type },

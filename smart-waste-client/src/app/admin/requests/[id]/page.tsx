@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import { RequestDetail } from '@/components/dashboard/request-detail';
-import { AdminRequestActions } from './_components/admin-request-actions';
+import { AdminRequestDetail } from './_components/admin-request-detail';
 import { apiFetch, ApiClientError } from '@/lib/api';
 import { getServerCookieHeader } from '@/lib/server-api';
 import type { PickupRequest } from '@/lib/types';
@@ -18,12 +17,5 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
     throw err;
   }
 
-  return (
-    <RequestDetail
-      initialRequest={request}
-      role="admin"
-      backHref="/admin/requests"
-      actions={(req, refresh) => <AdminRequestActions request={req} refresh={refresh} />}
-    />
-  );
+  return <AdminRequestDetail initialRequest={request} />;
 }

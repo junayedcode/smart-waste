@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { formatCurrency, formatDate, formatWeight, REQUEST_STATUS_META } from '@/lib/format';
 import { serverApiFetch } from '@/lib/server-api';
 import type { CustomerStats } from '@/lib/types';
+import { AIAssistant } from '@/components/shared/ai-assistant';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,11 +35,13 @@ export default async function CustomerDashboardPage() {
         action={<Button asChild><Link href="/dashboard/request-pickup"><PlusCircle className="h-4 w-4" /> Request pickup</Link></Button>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatsCard label="Total pickup requests" value={stats.counts.total} hint="All requests on your account" icon={Clock} />
-        <StatsCard label="Pending requests" value={stats.counts.pending} hint={`${stats.counts.requested} awaiting review`} icon={CheckCircle2} />
-        <StatsCard label="Completed requests" value={stats.counts.completed} hint={`${formatWeight(stats.recycledKg)} recycled`} icon={Activity} />
-        <StatsCard label="Total payments" value={stats.paymentCount} hint={`${formatCurrency(stats.totalSpent)} verified with SSLCommerz`} icon={Wallet} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatsCard label="Total requests" value={stats.counts.total} hint="All requests on your account" icon={Clock} />
+        <StatsCard label="Pending requests" value={stats.counts.pending} hint={`${stats.counts.requested} awaiting review`} icon={Clock} />
+        <StatsCard label="Scheduled" value={stats.counts.scheduled} hint="Confirmed pickup appointments" icon={Activity} />
+        <StatsCard label="Completed" value={stats.counts.completed} hint="Requests fully processed" icon={CheckCircle2} />
+        <StatsCard label="Total collected (kg)" value={formatWeight(stats.collectedKg)} hint={`${formatWeight(stats.recycledKg)} recyclable recorded`} icon={Activity} />
+        <StatsCard label="Paid amount" value={formatCurrency(stats.totalSpent)} hint={`${stats.paymentCount} verified payment(s)`} icon={Wallet} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -149,6 +152,7 @@ export default async function CustomerDashboardPage() {
           <Button asChild variant="outline" size="sm"><Link href="/dashboard/payments">Manage payments</Link></Button>
         </div>
       )}
+      <AIAssistant />
     </div>
   );
 }

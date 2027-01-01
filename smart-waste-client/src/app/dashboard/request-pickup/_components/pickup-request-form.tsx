@@ -35,6 +35,8 @@ const formSchema = z.object({
   items: z.array(z.object({
     categoryId: z.string().min(1, 'Select a category'),
     estimatedKg: z.number({ error: 'Enter a valid weight' }).positive('Must be greater than 0').max(10000),
+    description: z.string().trim().max(500).optional(),
+    imageUrl: z.string().optional(),
   })).min(1, 'Select at least one waste category'),
   areaId: z.string().min(1, 'Select an active service area'),
   street: z.string().trim().min(5, 'Enter a complete street address').max(300),
@@ -72,7 +74,7 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      items: categories.length ? [{ categoryId: categories[0]._id, estimatedKg: 5 }] : [],
+      items: categories.length ? [{ categoryId: categories[0]._id, estimatedKg: 5, description: '', imageUrl: '' }] : [],
       areaId: areas.length ? areas[0]._id : '',
       street: '',
       landmark: '',
@@ -112,7 +114,7 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
         toast.info('Keep at least one category selected');
       }
     } else {
-      append({ categoryId, estimatedKg: 2 });
+      append({ categoryId, estimatedKg: 2, description: '', imageUrl: '' });
     }
   }
 
@@ -134,7 +136,12 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
         method: 'POST',
         body: {
           areaId: values.areaId,
-          items: values.items.map((i) => ({ categoryId: i.categoryId, estimatedKg: Number(i.estimatedKg) })),
+          items: values.items.map((i) => ({
+            categoryId: i.categoryId,
+            estimatedKg: Number(i.estimatedKg),
+            description: i.description?.trim() || undefined,
+            imageUrl: i.imageUrl || undefined,
+          })),
           address: {
             street: values.street,
             landmark: values.landmark || undefined,
@@ -240,7 +247,7 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
                 <h3 className="text-sm font-semibold">Estimated quantities</h3>
                 <Button type="button" variant="outline" size="sm" onClick={() => {
                   const unused = categories.find((c) => !watchedItems.some((i) => i.categoryId === c._id));
-                  if (unused) append({ categoryId: unused._id, estimatedKg: 2 });
+                  if (unused) append({ categoryId: unused._id, estimatedKg: 2, description: '', imageUrl: '' });
                   else toast.info('All categories are already selected');
                 }}>
                   <Plus className="h-4 w-4" /> Add category
@@ -250,48 +257,65 @@ export function PickupRequestForm({ categories, areas }: { categories: Category[
                 const current = watchedItems[index];
                 const cat = categoryMap.get(current?.categoryId);
                 return (
-                  <div key={field.id} className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-3 sm:flex-row sm:items-end">
-                    <div className="flex-1 space-y-1.5">
-                      <Label>Category</Label>
-                      <Select
-                        value={current?.categoryId || ''}
-                        onValueChange={(value) => {
-                          const duplicate = watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === value);
-                          if (duplicate) {
-                            toast.error('Each waste category can only be selected once');
-                            return;
-                          }
-                          setValue(`items.${index}.categoryId`, value, { shouldValidate: true, shouldDirty: true });
-                        }}
-                      >
-                        <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                        <SelectContent>
-                          {categories.map((c) => (
-                            <SelectItem
-                              key={c._id}
-                              value={c._id}
-                              disabled={c._id !== current?.categoryId && watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === c._id)}
-                            >
-                              {c.name} — {formatCurrency(c.pricePerKg)}/kg
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                  <div key={field.id} className="space-y-3 rounded-xl border bg-muted/20 p-4">
+                    <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+                      <div className="space-y-1.5">
+                        <Label>Category</Label>
+                        <Select
+                          value={current?.categoryId || ''}
+                          onValueChange={(value) => {
+                            const duplicate = watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === value);
+                            if (duplicate) {
+                              toast.error('Each waste category can only be selected once');
+                              return;
+                            }
+                            setValue(`items.${index}.categoryId`, value, { shouldValidate: true, shouldDirty: true });
+                          }}
+                        >
+                          <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                          <SelectContent>
+                            {categories.map((c) => (
+                              <SelectItem
+                                key={c._id}
+                                value={c._id}
+                                disabled={c._id !== current?.categoryId && watchedItems.some((item, itemIndex) => itemIndex !== index && item.categoryId === c._id)}
+                              >
+                                {c.name} - {formatCurrency(c.pricePerKg)}/kg
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label>Estimated kg</Label>
+                        <Input type="number" step="0.1" min="0.1" {...register(`items.${index}.estimatedKg`, { valueAsNumber: true })} />
+                        {errors.items?.[index]?.estimatedKg && (
+                          <p className="text-xs text-destructive">{errors.items[index]?.estimatedKg?.message}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <span className="text-sm font-semibold text-forest-800 sm:w-24 sm:text-right">
+                          {formatCurrency((Number(current?.estimatedKg) || 0) * (cat?.pricePerKg ?? 0))}
+                        </span>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} disabled={fields.length === 1} aria-label="Remove category">
+                          <Trash2 className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="w-full sm:w-40 space-y-1.5">
-                      <Label>Estimated kg</Label>
-                      <Input type="number" step="0.1" min="0.1" {...register(`items.${index}.estimatedKg`, { valueAsNumber: true })} />
-                      {errors.items?.[index]?.estimatedKg && (
-                        <p className="text-xs text-destructive">{errors.items[index]?.estimatedKg?.message}</p>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between gap-3 sm:justify-end">
-                      <span className="text-sm font-semibold text-forest-800 sm:w-24 sm:text-right">
-                        {formatCurrency((Number(current?.estimatedKg) || 0) * (cat?.pricePerKg ?? 0))}
-                      </span>
-                      <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} disabled={fields.length === 1} aria-label="Remove category">
-                        <Trash2 className="h-4 w-4 text-muted-foreground" />
-                      </Button>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label>Item description (optional)</Label>
+                        <Input placeholder="e.g. Flattened boxes, clean bottles" {...register(`items.${index}.description`)} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label>Item image (optional)</Label>
+                        <ImageUploader
+                          type="waste"
+                          label="Upload item photo"
+                          value={watch(`items.${index}.imageUrl`) || ''}
+                          onChange={(url) => setValue(`items.${index}.imageUrl`, url, { shouldDirty: true, shouldValidate: true })}
+                        />
+                      </div>
                     </div>
                   </div>
                 );

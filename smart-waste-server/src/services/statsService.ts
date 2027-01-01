@@ -185,13 +185,13 @@ export async function getCustomerStats(userId: string) {
   const months = lastSixMonths();
   const sixMonthsAgo = new Date(`${months[0]}-01T00:00:00.000Z`);
 
-  const [statusAgg, recyclableAgg, paymentAgg, monthlyRequests, recentRequests, recentActivities] = await Promise.all([
+  const [statusAgg, collectedAgg, paymentAgg, monthlyRequests, recentRequests, recentActivities] = await Promise.all([
     PickupRequestModel.aggregate<{ _id: string; count: number }>([
       { $match: { customerId: userId } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
     PickupRequestModel.aggregate<{ recyclableKg: number; collectedKg: number }>([
-      { $match: { customerId: userId, status: { $in: ['PAID', 'COMPLETED'] } } },
+      { $match: { customerId: userId } },
       { $unwind: '$items' },
       {
         $group: {
@@ -261,8 +261,8 @@ export async function getCustomerStats(userId: string) {
     },
     totalSpent: paymentAgg[0]?.totalSpent ?? 0,
     paymentCount: paymentAgg[0]?.count ?? 0,
-    recycledKg: recyclableAgg[0]?.recyclableKg ?? 0,
-    collectedKg: recyclableAgg[0]?.collectedKg ?? 0,
+    recycledKg: collectedAgg[0]?.recyclableKg ?? 0,
+    collectedKg: collectedAgg[0]?.collectedKg ?? 0,
     monthlySeries: fillMonthly(months, monthlyRequests, ['requests']),
     recentRequests,
     recentActivities,
@@ -273,7 +273,7 @@ export async function getOperatorStats(operatorId: string) {
   const months = lastSixMonths();
   const sixMonthsAgo = new Date(`${months[0]}-01T00:00:00.000Z`);
 
-  const [statusAgg, wasteAgg, monthlyRequests, monthlyWeight, recentRequests] = await Promise.all([
+  const [statusAgg, wasteAgg, monthlyRequests, categoryAgg, monthlyWeight, recentRequests] = await Promise.all([
     PickupRequestModel.aggregate<{ _id: string; count: number }>([
       { $match: { assignedOperatorId: operatorId } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -294,6 +294,14 @@ export async function getOperatorStats(operatorId: string) {
       { $match: { assignedOperatorId: operatorId, createdAt: { $gte: sixMonthsAgo } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } }, requests: { $sum: 1 } } },
       { $project: { _id: 0, month: '$_id', requests: 1 } },
+    ]),
+    PickupRequestModel.aggregate<{ name: string; count: number; weightKg: number }>([
+      { $match: { assignedOperatorId: operatorId } },
+      { $unwind: '$items' },
+      { $group: { _id: '$items.categoryName', count: { $sum: 1 }, weightKg: { $sum: { $ifNull: ['$items.actualKg', 0] } } } },
+      { $project: { _id: 0, name: '$_id', count: 1, weightKg: 1 } },
+      { $sort: { weightKg: -1 } },
+      { $limit: 8 },
     ]),
     PickupRequestModel.aggregate<{ month: string; weightKg: number }>([
       { $match: { assignedOperatorId: operatorId, collectedAt: { $gte: sixMonthsAgo } } },
@@ -326,6 +334,7 @@ export async function getOperatorStats(operatorId: string) {
       completed: statusMap.get('COMPLETED') ?? 0,
     },
     statusDistribution: statusAgg.map((s) => ({ status: s._id, count: s.count })),
+    categoryDistribution: categoryAgg,
     collectedKg: wasteAgg[0]?.collectedKg ?? 0,
     recyclableKg: wasteAgg[0]?.recyclableKg ?? 0,
     nonRecyclableKg: wasteAgg[0]?.nonRecyclableKg ?? 0,

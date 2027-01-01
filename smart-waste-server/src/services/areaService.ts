@@ -1,6 +1,7 @@
 import { ServiceAreaModel, type IServiceArea } from '../models/ServiceArea';
 import { PickupRequestModel } from '../models/PickupRequest';
 import { ApiError } from '../utils/apiError';
+import { escapeRegex } from '../utils/domain';
 import { buildPaginationMeta } from '../utils/apiResponse';
 
 export async function listAreas(
@@ -12,9 +13,10 @@ export async function listAreas(
   const filter: Record<string, unknown> = {};
   if (publicOnly || query.active !== undefined) filter.active = publicOnly ? true : query.active;
   if (query.search) {
+    const rx = escapeRegex(query.search);
     filter.$or = [
-      { name: { $regex: query.search, $options: 'i' } },
-      { city: { $regex: query.search, $options: 'i' } },
+      { name: { $regex: rx, $options: 'i' } },
+      { city: { $regex: rx, $options: 'i' } },
     ];
   }
 

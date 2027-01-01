@@ -1,4 +1,5 @@
 import type { BetterAuthOptions } from 'better-auth';
+import { pathToFileURL } from 'node:url';
 import { getDb } from './db';
 import { env, integrations } from './env';
 
@@ -9,6 +10,10 @@ type AuthInstance = ReturnType<BetterAuthModule['betterAuth']>;
 // TypeScript emits CommonJS for the Express server. Keep native import() at
 // runtime so Node can load Better Auth's ESM-only packages on Vercel.
 const importEsm = new Function('specifier', 'return import(specifier)') as <T>(specifier: string) => Promise<T>;
+// Static resolve calls let Vercel trace and package these ESM dependencies,
+// while importing their resolved file URLs keeps Node from using require().
+const betterAuthModuleUrl = pathToFileURL(require.resolve('better-auth')).href;
+const mongoAdapterModuleUrl = pathToFileURL(require.resolve('better-auth/adapters/mongodb')).href;
 let instance: AuthInstance | null = null;
 let instancePromise: Promise<AuthInstance> | null = null;
 
@@ -19,8 +24,8 @@ export async function getAuth(): Promise<AuthInstance> {
   if (instance) return instance;
   if (!instancePromise) {
     instancePromise = Promise.all([
-      importEsm<BetterAuthModule>('better-auth'),
-      importEsm<MongoAdapterModule>('better-auth/adapters/mongodb'),
+      importEsm<BetterAuthModule>(betterAuthModuleUrl),
+      importEsm<MongoAdapterModule>(mongoAdapterModuleUrl),
     ]).then(([{ betterAuth }, { mongodbAdapter }]) => {
       const options: BetterAuthOptions = {
         appName: 'Smart Waste Collection & Recycling Platform',
@@ -29,7 +34,10 @@ export async function getAuth(): Promise<AuthInstance> {
         baseURL: env.betterAuthUrl,
         basePath: '/api/auth',
         // Browser auth and Google OAuth callbacks use the frontend origin; API_URL is the backend origin.
-        trustedOrigins: [new URL(env.clientUrl).origin],
+        // Allow configured frontend origin(s) and local dev origins for sign-in/social flows.
+        trustedOrigins: Array.from(
+          new Set([new URL(env.clientUrl).origin, new URL(env.betterAuthUrl).origin, 'http://localhost:3000', 'http://127.0.0.1:3000'])
+        ),
         emailAndPassword: {
           enabled: true,
           autoSignIn: true,

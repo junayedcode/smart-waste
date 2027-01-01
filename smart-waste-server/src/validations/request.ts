@@ -9,6 +9,8 @@ export const createRequestSchema = z.object({
       z.object({
         categoryId: objectIdSchema,
         estimatedKg: z.coerce.number().positive().max(10000),
+        description: z.string().trim().max(500).optional(),
+        imageUrl: imageUrlSchema.optional().or(z.literal('')),
       })
     )
     .min(1, 'Select at least one waste category')
@@ -28,7 +30,8 @@ export const createRequestSchema = z.object({
 });
 
 export const scheduleSchema = z.object({
-  scheduledPickupAt: z.coerce.date(),
+  scheduledDate: z.coerce.date(),
+  timeSlot: z.enum(TIME_SLOTS),
   notes: z.string().trim().max(500).optional(),
 });
 
@@ -41,8 +44,8 @@ export const collectSchema = z.object({
       })
     )
     .min(1),
-  proofImageUrl: imageUrlSchema,
-  notes: z.string().trim().min(1, 'Collection notes are required').max(1000),
+  proofImageUrl: imageUrlSchema.optional().or(z.literal('')),
+  notes: z.string().trim().max(1000).optional(),
 });
 
 export const recyclingSchema = z.object({

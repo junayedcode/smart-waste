@@ -9,25 +9,23 @@ import { CategoryCard } from './category-card';
 import type { Category } from '@/lib/types';
 import { EmptyState } from '@/components/shared/states';
 
-export function CategoryExplorer({ initialCategories }: { initialCategories: Category[] }) {
+export function CategoryExplorer({ initialCategories, initialSlug }: { initialCategories: Category[]; initialSlug?: string }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'name' | 'price-asc' | 'price-desc'>('name');
+  const [activeSlug, setActiveSlug] = useState(initialSlug || '');
 
   const categories = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = initialCategories.filter(
-      (c) =>
-        !q ||
-        c.name.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.acceptedItems?.some((item) => item.toLowerCase().includes(q))
-    );
+    const filtered = initialCategories.filter((c) => {
+      if (activeSlug && c.slug !== activeSlug) return false;
+      return !q || c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.acceptedItems?.some((item) => item.toLowerCase().includes(q));
+    });
     return [...filtered].sort((a, b) => {
       if (sort === 'price-asc') return a.pricePerKg - b.pricePerKg;
       if (sort === 'price-desc') return b.pricePerKg - a.pricePerKg;
       return a.name.localeCompare(b.name);
     });
-  }, [initialCategories, query, sort]);
+  }, [initialCategories, query, sort, activeSlug]);
 
   return (
     <>
@@ -45,7 +43,13 @@ export function CategoryExplorer({ initialCategories }: { initialCategories: Cat
       </section>
 
       <section className="section-shell">
-        <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-white p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5">
+          <div className="flex flex-wrap gap-2 order-last w-full">
+            <Button type="button" size="sm" variant={!activeSlug ? 'default' : 'outline'} onClick={() => setActiveSlug('')}>All</Button>
+            {initialCategories.map((c) => (
+              <Button key={c._id} type="button" size="sm" variant={activeSlug === c.slug ? 'default' : 'outline'} onClick={() => setActiveSlug(c.slug)}>{c.name}</Button>
+            ))}
+          </div>
           <div className="relative w-full sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input

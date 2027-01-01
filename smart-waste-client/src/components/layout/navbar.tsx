@@ -16,7 +16,7 @@ const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About Us' },
   { href: '/services', label: 'Services' },
-  { href: '/categories', label: 'Waste Categories' },
+  { href: '/waste-categories', label: 'Waste Categories' },
 ];
 
 function homeForRole(role: Role) {
@@ -90,8 +90,8 @@ export function Navbar({ initialUser }: { initialUser: AppUser | null }) {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href={role === 'customer' ? '/dashboard/profile' : `/${role === 'admin' ? 'admin' : 'operator'}/dashboard`}>
-                      <User className="h-4 w-4" /> Profile / Overview
+                    <Link href={role === 'customer' ? '/dashboard/profile' : role === 'admin' ? '/admin/profile' : '/operator/profile'}>
+                      <User className="h-4 w-4" /> Profile
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -140,7 +140,7 @@ export function Navbar({ initialUser }: { initialUser: AppUser | null }) {
             {user && role ? (
               <>
                 <Button asChild size="sm"><Link href={homeForRole(role)} onClick={() => setMobileOpen(false)}>Dashboard</Link></Button>
-                <Button asChild variant="outline" size="sm"><Link href={role === 'customer' ? '/dashboard/profile' : '/'} onClick={() => setMobileOpen(false)}>Profile</Link></Button>
+                <Button asChild variant="outline" size="sm"><Link href={role === 'customer' ? '/dashboard/profile' : role === 'admin' ? '/admin/profile' : '/operator/profile'} onClick={() => setMobileOpen(false)}>Profile</Link></Button>
                 <Button variant="ghost" size="sm" onClick={() => void handleLogout()} disabled={loggingOut} className="text-destructive">
                   <LogOut className="h-4 w-4" /> Log out
                 </Button>

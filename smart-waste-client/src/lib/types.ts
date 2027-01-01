@@ -84,6 +84,8 @@ export interface RequestItem {
   categorySlug: string;
   pricePerKg: number;
   estimatedKg: number;
+  description?: string;
+  imageUrl?: string;
   actualKg?: number | null;
   recyclableKg?: number | null;
   nonRecyclableKg?: number | null;
@@ -124,6 +126,7 @@ export interface PickupRequest {
   assignedOperatorId?: string | null;
   assignedOperatorName?: string | null;
   scheduledPickupAt?: string | null;
+  scheduledTimeSlot?: string | null;
   scheduleNotes?: string;
   collectionNotes?: string;
   proofImageUrl?: string;
@@ -263,6 +266,7 @@ export interface OperatorStats {
     completed: number;
   };
   statusDistribution: StatusCount[];
+  categoryDistribution: Array<{ name: string; count: number; weightKg: number }>;
   collectedKg: number;
   recyclableKg: number;
   nonRecyclableKg: number;

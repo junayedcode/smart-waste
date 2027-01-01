@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import { RequestDetail } from '@/components/dashboard/request-detail';
-import { CustomerRequestActions } from './_components/customer-request-actions';
+import { CustomerRequestDetail } from './_components/customer-request-detail';
 import { apiFetch, ApiClientError } from '@/lib/api';
 import { getServerCookieHeader } from '@/lib/server-api';
 import type { PickupRequest } from '@/lib/types';
@@ -19,12 +18,5 @@ export default async function CustomerRequestDetailPage({ params }: { params: Pr
     throw err;
   }
 
-  return (
-    <RequestDetail
-      initialRequest={request}
-      role="customer"
-      backHref="/dashboard/requests"
-      actions={(req, refresh) => <CustomerRequestActions request={req} refresh={refresh} />}
-    />
-  );
+  return <CustomerRequestDetail initialRequest={request} />;
 }

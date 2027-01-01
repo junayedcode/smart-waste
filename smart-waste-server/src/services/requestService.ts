@@ -17,10 +17,13 @@ import {
   CANCELLABLE_STATUSES,
   assertTransition,
   calculateFee,
+  escapeRegex,
   generateRequestNumber,
+  isSlotEnded,
   recyclingWeightsMatch,
   roundMoney,
   roundWeight,
+  scheduledPickupAtForSlot,
 } from '../utils/domain';
 import { createNotification, notifyUsers } from './notificationService';
 
@@ -120,7 +123,7 @@ export async function createRequest(
   user: AuthUser,
   input: {
     areaId: string;
-    items: Array<{ categoryId: string; estimatedKg: number }>;
+    items: Array<{ categoryId: string; estimatedKg: number; description?: string; imageUrl?: string }>;
     address: { street: string; landmark?: string; city: string };
     preferredDate: Date;
     preferredTimeSlot: string;
@@ -151,6 +154,8 @@ export async function createRequest(
       categorySlug: category.slug,
       pricePerKg: category.pricePerKg,
       estimatedKg: roundWeight(item.estimatedKg),
+      description: item.description?.trim() || undefined,
+      imageUrl: item.imageUrl || undefined,
       actualKg: null,
       recyclableKg: null,
       nonRecyclableKg: null,
@@ -297,6 +302,7 @@ export async function reassignRequest(admin: AuthUser, id: string, operatorId: s
   request.assignedOperatorId = String(operator._id);
   request.assignedOperatorName = operator.name;
   request.scheduledPickupAt = null;
+  request.scheduledTimeSlot = null;
   request.scheduleNotes = undefined;
   request.timeline.push(
     timelineEntry(
@@ -336,25 +342,32 @@ export async function reassignRequest(admin: AuthUser, id: string, operatorId: s
 export async function schedulePickup(
   operator: AuthUser,
   id: string,
-  input: { scheduledPickupAt: Date; notes?: string }
+  input: { scheduledDate: Date; timeSlot: 'Morning (8AM - 12PM)' | 'Afternoon (12PM - 4PM)' | 'Evening (4PM - 7PM)'; notes?: string }
 ) {
   const request = await findOwnedRequest(operator, id);
   assertTransition(request.status, ['APPROVED'], 'schedule');
-  const scheduled = new Date(input.scheduledPickupAt);
-  if (scheduled.getTime() < Date.now() - 5 * 60 * 1000) {
-    throw ApiError.badRequest('Scheduled pickup time cannot be in the past');
+  const scheduledDate = new Date(input.scheduledDate);
+  if (Number.isNaN(scheduledDate.getTime())) throw ApiError.badRequest('Invalid schedule date');
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
+  const schedDay = new Date(Date.UTC(scheduledDate.getUTCFullYear(), scheduledDate.getUTCMonth(), scheduledDate.getUTCDate()));
+  if (schedDay < startOfToday) throw ApiError.badRequest('Scheduled date cannot be in the past');
+  if (isSlotEnded(scheduledDate, input.timeSlot)) {
+    throw ApiError.badRequest('Selected time slot has already ended for that date');
   }
+  const scheduledPickupAt = scheduledPickupAtForSlot(scheduledDate, input.timeSlot);
 
   request.status = 'SCHEDULED';
-  request.scheduledPickupAt = scheduled;
+  request.scheduledPickupAt = scheduledPickupAt;
+  request.scheduledTimeSlot = input.timeSlot;
   request.scheduleNotes = input.notes;
-  request.timeline.push(timelineEntry('SCHEDULED', `Pickup scheduled for ${scheduled.toISOString()}`, operator));
+  request.timeline.push(timelineEntry('SCHEDULED', `Pickup scheduled for ${input.timeSlot} (${scheduledPickupAt.toISOString()})`, operator));
   await request.save();
 
   await createNotification({
     userId: request.customerId,
     title: 'Pickup scheduled',
-    message: `${request.requestNumber} is scheduled for ${scheduled.toLocaleString('en-US')}.`,
+    message: `${request.requestNumber} is scheduled for ${input.timeSlot}.`,
     type: 'success',
     link: '/dashboard/requests',
   });
@@ -366,14 +379,12 @@ export async function collectRequest(
   id: string,
   input: {
     items: Array<{ itemId: string; actualKg: number }>;
-    proofImageUrl: string;
-    notes: string;
+    proofImageUrl?: string;
+    notes?: string;
   }
 ) {
   const request = await findOwnedRequest(operator, id);
   assertTransition(request.status, ['SCHEDULED'], 'record collection');
-  if (!input.proofImageUrl) throw ApiError.badRequest('A collection proof image is required');
-  if (!input.notes?.trim()) throw ApiError.badRequest('Collection notes are required');
 
   const byId = new Map(input.items.map((i) => [i.itemId, i.actualKg]));
   if (byId.size !== input.items.length) throw ApiError.badRequest('Duplicate item entries are not allowed');
@@ -395,8 +406,8 @@ export async function collectRequest(
   // Final fee is ALWAYS calculated server-side from the saved category price snapshot.
   const finalFee = calculateFee(request.items, 'actual');
   request.finalFee = finalFee;
-  request.proofImageUrl = input.proofImageUrl;
-  request.collectionNotes = input.notes.trim();
+  request.proofImageUrl = input.proofImageUrl || undefined;
+  request.collectionNotes = input.notes?.trim() || undefined;
   request.collectedAt = new Date();
   request.status = 'COLLECTED';
   request.timeline.push(

@@ -1,5 +1,6 @@
 import {
   createOperator,
+  deleteOperator,
   getOperator,
   listActiveOperators,
   listOperators,
@@ -31,6 +32,10 @@ export const createOperatorHandler = asyncHandler(async (req, res) => {
 
 export const updateOperatorHandler = asyncHandler(async (req, res) => {
   sendSuccess(res, await updateOperator(req.params.id, req.body), 'Operator updated successfully');
+});
+
+export const deleteOperatorHandler = asyncHandler(async (req, res) => {
+  sendSuccess(res, await deleteOperator(req.params.id), 'Operator deleted successfully');
 });
 
 export const getCurrentOperatorOverview = asyncHandler(async (req, res) => {

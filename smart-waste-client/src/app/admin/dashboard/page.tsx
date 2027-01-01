@@ -33,11 +33,16 @@ export default async function AdminDashboardPage() {
         action={<Button asChild><Link href="/admin/requests"><Boxes className="h-4 w-4" /> Review requests</Link></Button>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatsCard label="Total requests" value={stats?.counts.requests ?? 0} hint={`${stats?.counts.customers ?? 0} customers · ${stats?.counts.operators ?? 0} operators`} icon={Boxes} />
-        <StatsCard label="Verified revenue" value={formatCurrency(stats?.counts.revenue ?? 0)} hint={`${stats?.counts.paidPayments ?? 0} paid payments`} icon={CircleDollarSign} />
-        <StatsCard label="Recycled weight" value={formatWeight(stats?.counts.recycledWasteKg ?? 0)} hint={`${formatWeight(stats?.counts.totalWasteKg ?? 0)} collected total`} icon={Recycle} />
-        <StatsCard label="Catalog" value={`${stats?.activeCategories ?? 0} / ${stats?.activeAreas ?? 0}`} hint="Active categories / service areas" icon={MapPin} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatsCard label="Customers" value={stats?.counts.customers ?? 0} hint="Registered customer accounts" icon={Users} />
+        <StatsCard label="Operators" value={stats?.counts.operators ?? 0} hint="Field operators" icon={Users} />
+        <StatsCard label="Total requests" value={stats?.counts.requests ?? 0} hint={`${stats?.counts.paidPayments ?? 0} paid payments`} icon={Boxes} />
+        <StatsCard label="Pending" value={stats?.statusDistribution?.find((s) => s.status === 'REQUESTED')?.count ?? 0} hint="Awaiting admin review" icon={Boxes} />
+        <StatsCard label="Scheduled" value={stats?.statusDistribution?.find((s) => s.status === 'SCHEDULED')?.count ?? 0} hint="Confirmed pickups" icon={MapPin} />
+        <StatsCard label="Completed" value={stats?.statusDistribution?.find((s) => s.status === 'COMPLETED')?.count ?? 0} hint="Fully processed" icon={Recycle} />
+        <StatsCard label="Collected (kg)" value={formatWeight(stats?.counts.totalWasteKg ?? 0)} hint="Actual collected weight" icon={Recycle} />
+        <StatsCard label="Recycled (kg)" value={formatWeight(stats?.counts.recycledWasteKg ?? 0)} hint={`${formatWeight(stats?.counts.nonRecyclableKg ?? 0)} non-recyclable`} icon={Recycle} />
+        <StatsCard label="Revenue" value={formatCurrency(stats?.counts.revenue ?? 0)} hint="Verified SSLCommerz payments" icon={CircleDollarSign} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">

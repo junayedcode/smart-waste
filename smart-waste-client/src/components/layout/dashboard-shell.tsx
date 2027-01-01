@@ -43,6 +43,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: '/operator/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/operator/requests', label: 'Assigned Requests', icon: FolderKanban },
     { href: '/operator/recycling', label: 'Recycling Log', icon: Recycle },
+    { href: '/operator/profile', label: 'Profile', icon: User },
   ],
   admin: [
     { href: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -51,6 +52,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: '/admin/operators', label: 'Operators', icon: Users },
     { href: '/admin/areas', label: 'Service Areas', icon: MapPin },
     { href: '/admin/recycling-centers', label: 'Recycling Centers', icon: Recycle },
+    { href: '/admin/profile', label: 'Profile', icon: User },
   ],
 };
 
@@ -167,9 +169,7 @@ export function DashboardShell({ user, children }: { user: AppUser; children: Re
                   <p className="text-xs font-normal capitalize text-muted-foreground">{user.role} · {user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {user.role === 'customer' && (
-                  <DropdownMenuItem asChild><Link href="/dashboard/profile"><User className="h-4 w-4" /> My profile</Link></DropdownMenuItem>
-                )}
+                <DropdownMenuItem asChild><Link href={user.role === 'customer' ? '/dashboard/profile' : user.role === 'admin' ? '/admin/profile' : '/operator/profile'}><User className="h-4 w-4" /> My profile</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/"><ExternalLink className="h-4 w-4" /> Public website</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => void handleLogout()} disabled={loggingOut} className="text-destructive">

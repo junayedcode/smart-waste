@@ -60,3 +60,43 @@ export function assertTransition(from: string, allowed: readonly string[], actio
     throw ApiError.conflict(`Cannot ${action} a request with status ${from}`);
   }
 }
+
+
+export function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export const TIME_SLOT_START_HOURS: Record<(typeof TIME_SLOTS)[number], number> = {
+  'Morning (8AM - 12PM)': 8,
+  'Afternoon (12PM - 4PM)': 12,
+  'Evening (4PM - 7PM)': 16,
+};
+
+export const TIME_SLOT_END_HOURS: Record<(typeof TIME_SLOTS)[number], number> = {
+  'Morning (8AM - 12PM)': 12,
+  'Afternoon (12PM - 4PM)': 16,
+  'Evening (4PM - 7PM)': 19,
+};
+
+const DHAKA_OFFSET_MINUTES = 6 * 60;
+
+export function scheduledPickupAtForSlot(date: Date, slot: (typeof TIME_SLOTS)[number]): Date {
+  const startHour = TIME_SLOT_START_HOURS[slot];
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth();
+  const d = date.getUTCDate();
+  // slot start in UTC+6, stored as UTC instant
+  return new Date(Date.UTC(y, m, d, startHour - 6, 0, 0, 0));
+}
+
+export function slotEndForDate(date: Date, slot: (typeof TIME_SLOTS)[number]): Date {
+  const endHour = TIME_SLOT_END_HOURS[slot];
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth();
+  const d = date.getUTCDate();
+  return new Date(Date.UTC(y, m, d, endHour - 6, 0, 0, 0));
+}
+
+export function isSlotEnded(date: Date, slot: (typeof TIME_SLOTS)[number], now = new Date()): boolean {
+  return slotEndForDate(date, slot).getTime() <= now.getTime();
+}

@@ -175,7 +175,16 @@ export function RequestDetail({
                 <tbody className="divide-y">
                   {request.items.map((item) => (
                     <tr key={item._id}>
-                      <td className="py-3 pr-3 font-medium">{item.categoryName}</td>
+                      <td className="py-3 pr-3 font-medium">
+                        <div>{item.categoryName}</div>
+                        {item.description && <div className="mt-1 text-xs font-normal text-muted-foreground">{item.description}</div>}
+                        {item.imageUrl && (
+                          <a href={item.imageUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block overflow-hidden rounded-md border">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={item.imageUrl} alt={item.categoryName + ' item'} className="h-14 w-20 object-cover" />
+                          </a>
+                        )}
+                      </td>
                       <td className="px-3 py-3 text-right">{formatCurrency(item.pricePerKg)}</td>
                       <td className="px-3 py-3 text-right">{formatWeight(item.estimatedKg)}</td>
                       <td className="px-3 py-3 text-right font-semibold">{item.actualKg != null ? formatWeight(item.actualKg) : '—'}</td>
@@ -310,7 +319,7 @@ export function RequestDetail({
                 <div>
                   <p className="font-medium">{formatDate(request.preferredDate)} · {request.preferredTimeSlot}</p>
                   {request.scheduledPickupAt && (
-                    <p className="text-xs text-muted-foreground">Scheduled: {formatDate(request.scheduledPickupAt, true)}</p>
+                    <p className="text-xs text-muted-foreground">Scheduled: {formatDate(request.scheduledPickupAt, true)}{request.scheduledTimeSlot ? ` • ${request.scheduledTimeSlot}` : ''}</p>
                   )}
                 </div>
               </div>
@@ -319,8 +328,8 @@ export function RequestDetail({
                 <div>
                   <p className="font-medium">{request.customerName}</p>
                   <p className="text-xs text-muted-foreground">{request.customerEmail}</p>
-                  {role !== 'customer' && request.assignedOperatorName && (
-                    <p className="mt-1 text-xs text-muted-foreground">Operator: {request.assignedOperatorName}</p>
+                  {request.assignedOperatorName && (
+                    <p className="mt-1 text-xs text-muted-foreground">Assigned operator: {request.assignedOperatorName}</p>
                   )}
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import { getAuth } from '../config/auth';
 import { PickupRequestModel } from '../models/PickupRequest';
 import { UserModel, type IUser } from '../models/User';
+import mongoose from 'mongoose';
 import { ApiError } from '../utils/apiError';
 import { buildPaginationMeta } from '../utils/apiResponse';
 
@@ -119,3 +120,28 @@ export async function updateOperator(
 export async function listActiveOperators(): Promise<IUser[]> {
   return UserModel.find({ role: 'operator', isActive: true }).sort({ name: 1 }).lean();
 }
+
+export async function deleteOperator(id: string) {
+  const operator = await UserModel.findOne({ _id: id, role: 'operator' }).lean();
+  if (!operator) throw ApiError.notFound('Operator not found');
+
+  const requestCount = await PickupRequestModel.countDocuments({ assignedOperatorId: id });
+  if (requestCount > 0) {
+    throw ApiError.conflict('Cannot delete an operator who has assigned pickup requests. Deactivate the account instead.');
+  }
+
+  const db = mongoose.connection.db;
+  if (db) {
+    await Promise.all([
+      db.collection('session').deleteMany({ userId: id }),
+      db.collection('account').deleteMany({ userId: id }),
+      db.collection('user').deleteOne({ _id: new mongoose.Types.ObjectId(id) }).catch(async () => {
+        await db.collection('user').deleteOne({ id });
+      }),
+    ]);
+  } else {
+    await UserModel.deleteOne({ _id: id, role: 'operator' });
+  }
+  return { deleted: true };
+}
+

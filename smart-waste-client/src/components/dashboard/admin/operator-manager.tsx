@@ -117,6 +117,16 @@ export function OperatorManager() {
     }
   }
 
+  async function deleteOperator(op: OperatorSummary) {
+    try {
+      await apiFetch(`/operators/${op._id}`, { method: 'DELETE' });
+      toast.success('Operator deleted');
+      await load();
+    } catch (err) {
+      toast.error(err instanceof ApiClientError ? err.message : 'Could not delete operator');
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -175,6 +185,16 @@ export function OperatorManager() {
                           confirmLabel={op.isActive ? 'Deactivate' : 'Activate'}
                           onConfirm={() => toggleActive(op)}
                         />
+                        {(op.assignedRequests ?? 0) === 0 && (
+                          <ConfirmDialog
+                            trigger={<Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">Delete</Button>}
+                            title={`Delete ${op.name}?`}
+                            description="This permanently removes the operator account. It is only allowed when the operator has no assigned requests."
+                            confirmLabel="Delete operator"
+                            destructive
+                            onConfirm={() => deleteOperator(op)}
+                          />
+                        )}
                       </div>
                     </td>
                   </tr>

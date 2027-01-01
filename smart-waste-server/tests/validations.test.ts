@@ -67,9 +67,9 @@ describe('pickup request validation', () => {
 });
 
 describe('operator workflow validation', () => {
-  it('requires proof image and notes for collection', () => {
+  it('allows collection without proof image or notes', () => {
     const base = { items: [{ itemId: idA, actualKg: 4 }] };
-    assert.equal(collectSchema.safeParse(base).success, false);
+    assert.equal(collectSchema.safeParse(base).success, true);
     assert.equal(
       collectSchema.safeParse({ ...base, proofImageUrl: 'https://res.cloudinary.com/demo/proof.jpg', notes: 'Weighed on site' }).success,
       true

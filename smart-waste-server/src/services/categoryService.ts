@@ -1,6 +1,7 @@
 import { CategoryModel, type ICategory } from '../models/Category';
 import { PickupRequestModel } from '../models/PickupRequest';
 import { ApiError } from '../utils/apiError';
+import { escapeRegex } from '../utils/domain';
 import { buildPaginationMeta } from '../utils/apiResponse';
 
 function slugify(name: string): string {
@@ -19,7 +20,7 @@ export async function listCategories(
   const limit = Math.min(100, Math.max(1, Number(query.limit) || (publicOnly ? 50 : 10)));
   const filter: Record<string, unknown> = {};
   if (publicOnly || query.active !== undefined) filter.active = publicOnly ? true : query.active;
-  if (query.search) filter.name = { $regex: query.search, $options: 'i' };
+  if (query.search) filter.name = { $regex: escapeRegex(query.search), $options: 'i' };
 
   const [items, total] = await Promise.all([
     CategoryModel.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(),

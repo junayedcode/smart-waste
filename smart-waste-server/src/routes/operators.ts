@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createOperatorHandler,
+  deleteOperatorHandler,
   getActiveOperators,
   getOperatorById,
   getOperators,
@@ -19,5 +20,6 @@ router.get('/active', getActiveOperators);
 router.get('/:id', validate(objectIdParamsSchema, 'params'), getOperatorById);
 router.post('/', validate(operatorCreateSchema), createOperatorHandler);
 router.put('/:id', validate(objectIdParamsSchema, 'params'), validate(operatorUpdateSchema), updateOperatorHandler);
+router.delete('/:id', validate(objectIdParamsSchema, 'params'), deleteOperatorHandler);
 
 export default router;

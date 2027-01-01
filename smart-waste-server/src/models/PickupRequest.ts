@@ -9,6 +9,8 @@ export interface IRequestItem {
   categorySlug: string;
   pricePerKg: number;
   estimatedKg: number;
+  description?: string;
+  imageUrl?: string;
   actualKg?: number | null;
   recyclableKg?: number | null;
   nonRecyclableKg?: number | null;
@@ -49,6 +51,7 @@ export interface IPickupRequest {
   assignedOperatorId?: string | null;
   assignedOperatorName?: string | null;
   scheduledPickupAt?: Date | null;
+  scheduledTimeSlot?: string | null;
   scheduleNotes?: string;
   collectionNotes?: string;
   proofImageUrl?: string;
@@ -69,6 +72,8 @@ const requestItemSchema = new Schema<IRequestItem>(
     categorySlug: { type: String, required: true },
     pricePerKg: { type: Number, required: true, min: 0 },
     estimatedKg: { type: Number, required: true, min: 0.1 },
+    description: { type: String, trim: true, maxlength: 500 },
+    imageUrl: { type: String },
     actualKg: { type: Number, min: 0, default: null },
     recyclableKg: { type: Number, min: 0, default: null },
     nonRecyclableKg: { type: Number, min: 0, default: null },
@@ -121,6 +126,7 @@ const pickupRequestSchema = new Schema<IPickupRequest>(
     assignedOperatorId: { type: String, default: null, index: true },
     assignedOperatorName: { type: String, default: null },
     scheduledPickupAt: { type: Date, default: null },
+    scheduledTimeSlot: { type: String, default: null },
     scheduleNotes: String,
     collectionNotes: String,
     proofImageUrl: String,
