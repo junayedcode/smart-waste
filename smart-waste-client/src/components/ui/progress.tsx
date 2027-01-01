@@ -7,14 +7,27 @@ import { cn } from '@/lib/utils';
 const Progress = React.forwardRef<
   React.ComponentRef<typeof ProgressPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root ref={ref} className={cn('relative h-2 w-full overflow-hidden rounded-full bg-secondary', className)} {...props}>
-    <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-all"
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-    />
-  </ProgressPrimitive.Root>
-));
+>(({ className, value, ...props }, ref) => {
+  const percent = Math.min(100, Math.max(0, value || 0));
+
+  return (
+    <ProgressPrimitive.Root
+      ref={ref}
+      value={percent}
+      className={cn(
+        'relative h-2.5 w-full overflow-hidden rounded-full bg-emerald-500/10',
+        'shadow-[inset_0_1px_2px_rgba(18,55,36,0.12)]',
+        className
+      )}
+      {...props}
+    >
+      <ProgressPrimitive.Indicator
+        className="h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-700 transition-transform duration-700 ease-out motion-reduce:transition-none"
+        style={{ transform: `translateX(-${100 - percent}%)` }}
+      />
+    </ProgressPrimitive.Root>
+  );
+});
 Progress.displayName = ProgressPrimitive.Root.displayName;
 
 export { Progress };

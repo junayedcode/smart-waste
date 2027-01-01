@@ -4,56 +4,89 @@
 
 @layer base {
   :root {
-    --background: 72 22% 97%;
-    --foreground: 157 28% 13%;
+    /* Eco / recycling palette - single source of truth for all pages */
+    --background: 84 30% 97%;
+    --foreground: 158 32% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 157 28% 13%;
+    --card-foreground: 158 32% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 157 28% 13%;
-    --primary: 151 48% 27%;
+    --popover-foreground: 158 32% 12%;
+    --primary: 155 52% 25%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 95 23% 92%;
-    --secondary-foreground: 156 34% 20%;
-    --muted: 82 18% 94%;
-    --muted-foreground: 153 10% 42%;
-    --accent: 91 29% 91%;
-    --accent-foreground: 156 38% 19%;
-    --destructive: 0 72% 48%;
+    --secondary: 82 30% 92%;
+    --secondary-foreground: 156 36% 20%;
+    --muted: 78 22% 93%;
+    --muted-foreground: 155 10% 40%;
+    --accent: 132 34% 91%;
+    --accent-foreground: 156 40% 19%;
+    --destructive: 2 70% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 145 16% 87%;
-    --input: 145 16% 83%;
-    --ring: 151 48% 32%;
-    --radius: 0.9rem;
+    --border: 140 18% 86%;
+    --input: 140 16% 82%;
+    --ring: 155 52% 32%;
+    --radius: 1rem;
   }
 
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-image: radial-gradient(ellipse at 50% -24rem, rgba(198, 218, 185, 0.28), transparent 42rem);
+    background-image:
+      radial-gradient(ellipse 60rem 34rem at 85% -12rem, rgba(168, 208, 173, 0.22), transparent 70%),
+      radial-gradient(ellipse 48rem 28rem at -10% 4rem, rgba(226, 232, 191, 0.25), transparent 70%);
+    background-repeat: no-repeat;
   }
+
   ::selection {
-    background: rgba(88, 157, 106, 0.2);
+    background: rgba(88, 157, 106, 0.22);
     color: hsl(var(--foreground));
   }
+
   h1, h2, h3, h4 {
     @apply tracking-tight;
   }
-  h1, h2 { text-wrap: balance; }
-  a { @apply outline-offset-4; }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  a {
+    @apply outline-offset-4;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
 @layer utilities {
   .section-shell {
-    @apply container py-16 md:py-24 lg:py-28;
+    @apply container py-14 sm:py-16 md:py-24;
   }
   .eyebrow {
     @apply text-[0.68rem] font-bold uppercase tracking-[0.2em] text-primary;
   }
   .surface-card {
-    @apply rounded-2xl border border-border/70 bg-card shadow-[0_10px_32px_-26px_rgba(18,55,36,0.28)];
+    @apply rounded-2xl border border-border/70 bg-card shadow-[0_10px_34px_-26px_rgba(18,55,36,0.3)] transition-all duration-300;
+  }
+  .card-grid {
+    @apply grid auto-rows-fr gap-5 sm:gap-6;
+  }
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:border-forest-200 hover:shadow-[0_22px_44px_-28px_rgba(18,55,36,0.4)];
+  }
+  .glass-panel {
+    @apply rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl;
+  }
+  .text-balance {
+    text-wrap: balance;
   }
 }
 
