@@ -151,7 +151,7 @@ export function RequestsTable({
                 <th className="px-4 py-3">Fee</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3 text-right">Details</th>
+                <th className="px-4 py-3 text-right">{role === 'admin' ? 'Action' : 'Details'}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -191,11 +191,18 @@ export function RequestsTable({
                   <td className="px-4 py-3.5"><RequestStatusBadge status={r.status} /></td>
                   <td className="px-4 py-3.5"><PaymentStatusBadge status={r.paymentStatus} /></td>
                   <td className="px-4 py-3.5 text-right">
-                    <Button asChild variant="ghost" size="sm">
-                      <Link href={detailHref(role, r._id)}>
-                        Open <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
+                    <div className="flex justify-end gap-2">
+                      {role === 'admin' && r.status === 'REQUESTED' && (
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={detailHref(role, r._id)}>Review</Link>
+                        </Button>
+                      )}
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={detailHref(role, r._id)}>
+                          Open <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

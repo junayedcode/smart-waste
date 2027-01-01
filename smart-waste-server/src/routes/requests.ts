@@ -36,7 +36,9 @@ router.post('/:id/cancel', requireRole('customer', 'admin'), validate(objectIdPa
 
 // Admin workflow actions
 router.post('/:id/approve', requireRole('admin'), validate(objectIdParamsSchema, 'params'), validate(approveSchema), approveRequestHandler);
+router.patch('/:id/approve', requireRole('admin'), validate(objectIdParamsSchema, 'params'), validate(approveSchema), approveRequestHandler);
 router.post('/:id/reject', requireRole('admin'), validate(objectIdParamsSchema, 'params'), validate(rejectSchema), rejectRequestHandler);
+router.patch('/:id/reject', requireRole('admin'), validate(objectIdParamsSchema, 'params'), validate(rejectSchema), rejectRequestHandler);
 router.post('/:id/reassign', requireRole('admin'), validate(objectIdParamsSchema, 'params'), validate(approveSchema), reassignRequestHandler);
 
 // Operator workflow actions (ownership enforced in service layer)
